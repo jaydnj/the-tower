@@ -1,0 +1,11 @@
+더 타워 (The Tower) 아트 라이선스
+================================
+
+픽셀 아바타, 센터 장식, UI 도형
+  본 프로토타입의 픽셀 아바타와 타워/구역 장식은 모두 코드로 직접 생성한
+  자체 제작 에셋입니다. 외부 스프라이트 시트나 상용/CC 캐릭터를 사용하지 않습니다.
+  이 저장소의 일부로 자유롭게 사용할 수 있습니다.
+
+폰트 (Noto Sans KR)
+  SIL Open Font License 1.1  —  assets/fonts/OFL.txt 참고
+  https://fonts.google.com/noto/specimen/Noto+Sans+KR
