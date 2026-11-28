@@ -7,7 +7,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="format-detection" content="telephone=no">
-    <title>더 타워 (The Tower) - 프로토타입 v0.4</title>
+    <title>더 타워 (The Tower) - 프로토타입 v0.5</title>
     <style>
       * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
       html, body {
@@ -23,13 +23,9 @@
       #app { width: 100%; height: 100%;
         padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right);
         padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
-      #stage { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: #000; position: relative; }
+      #stage { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: #000; position: relative; overflow: hidden; }
       #loadingCanvas { position: absolute; max-width: 100%; max-height: 100%; }
-      #canvas { display: block; border: 0; padding: 0; margin: 0; background: #000; visibility: hidden; touch-action: none; }
-      #rotate { display: none; position: fixed; inset: 0; z-index: 20; background: #0b0b0f; color: #ffd54d;
-        align-items: center; justify-content: center; flex-direction: column; text-align: center; padding: 24px; font-size: 22px; font-weight: 800; }
-      body.portrait #rotate { display: flex; }
-      #rotate p { color: #bbb; font-size: 15px; font-weight: 500; margin-top: 12px; }
+      #canvas { display: block; border: 0; padding: 0; margin: 0; background: #000; visibility: hidden; touch-action: none; width: 100%; height: 100%; }
       #start { display: none; position: fixed; inset: 0; z-index: 15; background: rgba(8,8,12,0.86); color: #ffd54d;
         align-items: center; justify-content: center; flex-direction: column; font-size: 22px; font-weight: 800; text-align: center; padding: 24px; }
       #start.show { display: flex; }
@@ -37,7 +33,6 @@
     </style>
   </head>
   <body>
-    <div id="rotate">가로로 돌려주세요<p>이 프로토타입은 가로 화면에 맞춰 두었습니다.<br>아이폰을 가로로 돌려 주세요.</p></div>
     <div id="start">탭하여 시작<p>소리를 켜고 게임을 시작합니다. 이후에도 화면을 한 번 탭하면 오디오가 풀립니다.</p></div>
     <div id="app">
       <div id="stage">
@@ -49,21 +44,34 @@
       (function () {
         var isTouch = ("ontouchstart" in window) || (navigator.maxTouchPoints > 0) ||
           (window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
-        function isPortrait() { return window.innerHeight > window.innerWidth; }
+        function logicalSize(sw, sh) {
+          if (sw < 2 || sh < 2) return { w: 1280, h: 720 };
+          if (sh >= sw) return { w: 720, h: Math.max(720, Math.round(720 * sh / sw)) };
+          return { w: Math.max(720, Math.round(720 * sw / sh)), h: 720 };
+        }
+                var lastLW = 0, lastLH = 0, glReady = false;
         function fitCanvas() {
           var canvas = document.getElementById("canvas");
           var stage = document.getElementById("stage");
           if (!canvas || !stage) return;
-          var gw = 1280, gh = 720, sw = stage.clientWidth, sh = stage.clientHeight;
+          var sw = stage.clientWidth, sh = stage.clientHeight;
           if (sw < 2 || sh < 2) return;
-          var s = Math.min(sw / gw, sh / gh);
-          canvas.style.width = Math.floor(gw * s) + "px";
-          canvas.style.height = Math.floor(gh * s) + "px";
+          var sz = logicalSize(sw, sh);
+          canvas.style.width = "100%";
+          canvas.style.height = "100%";
+          if (glReady) return; // 시작한 뒤에는 버퍼를 바꾸지 않음
+          if (canvas.width === sz.w && canvas.height === sz.h) return;
+          lastLW = sz.w; lastLH = sz.h;
+          try { canvas.width = sz.w; canvas.height = sz.h; } catch (e) {}
         }
-        function updateOrient() {
-          document.body.classList.toggle("portrait", isPortrait());
-          fitCanvas();
+        function updateOrient() { fitCanvas(); }
+        function notifyBlur() {
+          try { window.dispatchEvent(new Event("blur")); } catch (e) {}
         }
+        document.addEventListener("visibilitychange", function () {
+          if (document.hidden) notifyBlur();
+        });
+        window.addEventListener("pagehide", notifyBlur);
         function unlockAudio() {
           try {
             var Ctx = window.AudioContext || window.webkitAudioContext;
@@ -137,7 +145,7 @@
         };
         Module.setStatus("불러오는 중…");
         window.onerror = function () { Module.setStatus("오류가 났습니다. 콘솔을 확인하세요."); };
-        window.applicationLoad = function () { Love(Module); setTimeout(fitCanvas, 200); };
+        window.applicationLoad = function () { fitCanvas(); Love(Module); glReady = true; };
         updateOrient();
       })();
     </script>
