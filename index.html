@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="format-detection" content="telephone=no">
-    <title>더 타워 (The Tower) - 프로토타입 v0.7</title>
+    <title>더 타워 (The Tower) - 프로토타입 v0.7.1</title>
     <style>
       * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
       html, body {
@@ -40,7 +40,7 @@
     </style>
   </head>
   <body>
-    <div id="buildver">v0.7 · 43078ec5</div>
+    <div id="buildver">v0.7.1 · 56440a92</div>
     <div id="start">탭하여 시작<p>소리를 켜고 게임을 시작합니다. 이후에도 화면을 한 번 탭하면 오디오가 풀립니다.</p></div>
     <div id="app">
       <div id="stage">
@@ -51,7 +51,7 @@
     <script>
 
       (function () {
-        var BUILD = "43078ec5";
+        var BUILD = "56440a92";
         window.TOWER_BUILD = BUILD;
         var qs = new URLSearchParams(location.search);
         if (qs.get("v") === BUILD) return;
@@ -155,10 +155,11 @@
         var args = ["./game.love"];
         if (params.get("autoboost") === "1") args.push("--autoboost");
         if (params.get("perf") === "1") args.push("--perf");
+        if (params.get("qa") === "1") args.push("--qa");
         window.Module = {
           locateFile: function (path) {
             if (!path) return path;
-            return path.indexOf("?") >= 0 ? path : (path + "?v=43078ec5");
+            return path.indexOf("?") >= 0 ? path : (path + "?v=56440a92");
           },
           arguments: args,
           INITIAL_MEMORY: 268435456,
@@ -196,7 +197,7 @@
         updateOrient();
       })();
     </script>
-    <script type="text/javascript" src="game.js?v=43078ec5"></script>
-    <script async type="text/javascript" src="love.js?v=43078ec5" onload="applicationLoad(this)"></script>
+    <script type="text/javascript" src="game.js?v=56440a92"></script>
+    <script async type="text/javascript" src="love.js?v=56440a92" onload="applicationLoad(this)"></script>
   </body>
 </html>
