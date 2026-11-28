@@ -40,7 +40,7 @@
     </style>
   </head>
   <body>
-    <div id="buildver">v0.8.15 · 3b39d179</div>
+    <div id="buildver">v0.8.15 · 3b39d179-savefix-02bb39e4</div>
     <div id="start">탭하여 시작<p>소리를 켜고 게임을 시작합니다. 이후에도 화면을 한 번 탭하면 오디오가 풀립니다.</p></div>
     <div id="app">
       <div id="stage">
@@ -51,7 +51,7 @@
     <script>
 
       (function () {
-        var BUILD = "3b39d179";
+        var BUILD = "3b39d179-savefix-02bb39e4";
         window.TOWER_BUILD = BUILD;
         var qs = new URLSearchParams(location.search);
         if (qs.get("v") === BUILD) return;
@@ -159,7 +159,7 @@
         window.Module = {
           locateFile: function (path) {
             if (!path) return path;
-            return path.indexOf("?") >= 0 ? path : (path + "?v=3b39d179");
+            return path.indexOf("?") >= 0 ? path : (path + "?v=3b39d179-savefix-02bb39e4");
           },
           arguments: args,
           INITIAL_MEMORY: 268435456,
@@ -197,7 +197,7 @@
         updateOrient();
       })();
     </script>
-    <script type="text/javascript" src="game.js?v=3b39d179"></script>
-    <script async type="text/javascript" src="love.js?v=3b39d179" onload="applicationLoad(this)"></script>
+    <script type="text/javascript" src="game.js?v=3b39d179-savefix-02bb39e4"></script>
+    <script async type="text/javascript" src="love.js?v=3b39d179-savefix-02bb39e4" onload="applicationLoad(this)"></script>
   </body>
 </html>
