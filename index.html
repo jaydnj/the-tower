@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="format-detection" content="telephone=no">
-    <title>더 타워 (The Tower) - 프로토타입 v0.8.33</title>
+    <title>더 타워 (The Tower) - 프로토타입 v0.8.34</title>
     <style>
       * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
       html, body {
@@ -40,7 +40,7 @@
     </style>
   </head>
   <body>
-    <div id="buildver">v0.8.33 · 0923c433</div>
+    <div id="buildver">v0.8.34 · e8dbff76</div>
     <script>/* v0.8: 빌드 번호가 HUD(신분·알림)를 가리지 않게 4초 뒤 숨김 */
       setTimeout(function () { var b = document.getElementById("buildver"); if (b) { b.style.transition = "opacity .6s"; b.style.opacity = "0"; } }, 4000);</script>
     <div id="start">탭하여 시작<p>소리를 켜고 게임을 시작합니다. 이후에도 화면을 한 번 탭하면 오디오가 풀립니다.</p></div>
@@ -53,7 +53,7 @@
     <script>
 
       (function () {
-        var BUILD = "0923c433";
+        var BUILD = "e8dbff76";
         window.TOWER_BUILD = BUILD;
         var qs = new URLSearchParams(location.search);
         if (qs.get("v") === BUILD) return;
@@ -156,6 +156,13 @@
         startEl.addEventListener("pointerup", function (e) { e.preventDefault(); dismissStart(); }, { passive: false });
         startEl.addEventListener("click", function (e) { e.preventDefault(); dismissStart(); });
 
+        // Keep browser accessibility zoom out of Emscripten's game input.
+        window.addEventListener('wheel', function(e) {
+          if(e.ctrlKey || e.metaKey) e.stopImmediatePropagation();
+        }, {capture:true, passive:true});
+        window.addEventListener('keydown', function(e) {
+          if((e.ctrlKey || e.metaKey) && ['+','-','=','0'].indexOf(e.key)>=0) e.stopImmediatePropagation();
+        }, true);
         window.addEventListener("keydown", function (e) {
           if ([32, 37, 38, 39, 40].indexOf(e.keyCode) > -1) e.preventDefault();
         }, { passive: false });
@@ -171,7 +178,7 @@
             cv.addEventListener(ev, function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
           });
           cv.addEventListener("contextmenu", function (e) { e.preventDefault(); });
-          cv.addEventListener("wheel", function (e) { e.preventDefault(); }, { passive: false });
+          cv.addEventListener("wheel", function (e) { if(!e.ctrlKey && !e.metaKey) e.preventDefault(); }, { passive: false });
         })();
         window.addEventListener("resize", updateOrient);
         window.addEventListener("orientationchange", function () { setTimeout(updateOrient, 120); });
@@ -197,7 +204,7 @@
         window.Module = {
           locateFile: function (path) {
             if (!path) return path;
-            return path.indexOf("?") >= 0 ? path : (path + "?v=0923c433");
+            return path.indexOf("?") >= 0 ? path : (path + "?v=e8dbff76");
           },
           arguments: args,
           INITIAL_MEMORY: 268435456,
@@ -235,7 +242,7 @@
         updateOrient();
       })();
     </script>
-    <script type="text/javascript" src="game.js?v=0923c433"></script>
-    <script async type="text/javascript" src="love.js?v=0923c433" onload="applicationLoad(this)"></script>
+    <script type="text/javascript" src="game.js?v=e8dbff76"></script>
+    <script async type="text/javascript" src="love.js?v=e8dbff76" onload="applicationLoad(this)"></script>
   </body>
 </html>
