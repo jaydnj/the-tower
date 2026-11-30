@@ -40,7 +40,7 @@
     </style>
   </head>
   <body>
-    <div id="buildver">v0.8.38 · 6d00158b</div>
+    <div id="buildver">v0.8.38 · 0ed01427</div>
     <script>/* v0.8: 빌드 번호가 HUD(신분·알림)를 가리지 않게 4초 뒤 숨김 */
       setTimeout(function () { var b = document.getElementById("buildver"); if (b) { b.style.transition = "opacity .6s"; b.style.opacity = "0"; } }, 4000);</script>
     <div id="start">탭하여 시작<p>소리를 켜고 게임을 시작합니다. 이후에도 화면을 한 번 탭하면 오디오가 풀립니다.</p></div>
@@ -53,7 +53,7 @@
     <script>
 
       (function () {
-        var BUILD = "6d00158b";
+        var BUILD = "0ed01427";
         window.TOWER_BUILD = BUILD;
         var qs = new URLSearchParams(location.search);
         if (qs.get("v") === BUILD) return;
@@ -204,7 +204,7 @@
         window.Module = {
           locateFile: function (path) {
             if (!path) return path;
-            return path.indexOf("?") >= 0 ? path : (path + "?v=6d00158b");
+            return path.indexOf("?") >= 0 ? path : (path + "?v=0ed01427");
           },
           arguments: args,
           INITIAL_MEMORY: 268435456,
@@ -242,7 +242,7 @@
         updateOrient();
       })();
     </script>
-    <script type="text/javascript" src="game.js?v=6d00158b"></script>
-    <script async type="text/javascript" src="love.js?v=6d00158b" onload="applicationLoad(this)"></script>
+    <script type="text/javascript" src="game.js?v=0ed01427"></script>
+    <script async type="text/javascript" src="love.js?v=0ed01427" onload="applicationLoad(this)"></script>
   </body>
 </html>
