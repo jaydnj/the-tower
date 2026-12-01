@@ -1,8 +1,9 @@
 {
-  "bytes": 36096052,
-  "sha256": "e031cddb84f41701017e7aed9a563d3c62b2c324227ecedbfac28a31bf98aa71",
+  "bytes": 40522873,
+  "sha256": "b75f74147e1c1cc6a382ab01e2f95e8ac2982954b19d0370ab1e772eeb32ca3d",
   "parts": [
     "game.data.part1",
-    "game.data.part2"
+    "game.data.part2",
+    "game.data.part3"
   ]
 }
