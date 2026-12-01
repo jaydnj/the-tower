@@ -34,7 +34,7 @@ Module.expectedDataFileDownloads++;
     var PACKAGE_UUID = metadata.package_uuid;
 
     function fetchRemotePackage(packageName, packageSize, callback, errback) {
-      var names=["game.data.c716886f.part1", "game.data.c716886f.part2", "game.data.c716886f.part3"];
+      var names=["game.data.c9d2ad78.part1", "game.data.c9d2ad78.part2", "game.data.c9d2ad78.part3"];
       Promise.all(names.map(function(name){return fetch(Module.locateFile ? Module.locateFile(name) : name).then(function(r){if(!r.ok)throw Error("Asset HTTP "+r.status);return r.arrayBuffer()})})).then(function(parts){var total=parts.reduce(function(n,p){return n+p.byteLength},0);if(total!==packageSize)throw Error("Asset size mismatch");var joined=new Uint8Array(total),offset=0;parts.forEach(function(p){joined.set(new Uint8Array(p),offset);offset+=p.byteLength});callback(joined.buffer)}).catch(function(e){if(Module.setStatus)Module.setStatus("Asset loading failed — reload to retry");if(errback)errback(e);console.error(e)});
       return;
       var xhr = new XMLHttpRequest();
@@ -287,6 +287,6 @@ Module.expectedDataFileDownloads++;
     }
 
   }
-  loadPackage({"package_uuid":"8f57827a-9bf5-4b87-a238-1f58c0d10120","remote_package_size":45406368,"files":[{"filename":"/game.love","crunched":0,"start":0,"end":45406368,"audio":false}]});
+  loadPackage({"package_uuid":"e79e1cb2-d953-40e0-aab4-49213dd8a878","remote_package_size":45407769,"files":[{"filename":"/game.love","crunched":0,"start":0,"end":45407769,"audio":false}]});
 
 })();
