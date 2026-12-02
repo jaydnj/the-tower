@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="format-detection" content="telephone=no">
-    <title>더 타워 (The Tower) - 프로토타입 v0.9.2</title>
+    <title>더 타워 (The Tower) - 프로토타입 v0.9.3</title>
     <style>
       * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
       html, body {
@@ -40,7 +40,7 @@
     </style>
   </head>
   <body>
-    <div id="buildver">v0.9.2 · 9682dc94</div>
+    <div id="buildver">v0.9.3 · 86361319</div>
     <script>/* v0.8: 빌드 번호가 HUD(신분·알림)를 가리지 않게 4초 뒤 숨김 */
       setTimeout(function () { var b = document.getElementById("buildver"); if (b) { b.style.transition = "opacity .6s"; b.style.opacity = "0"; } }, 4000);</script>
     <div id="start">탭하여 시작<p>소리를 켜고 게임을 시작합니다. 이후에도 화면을 한 번 탭하면 오디오가 풀립니다.</p></div>
@@ -53,7 +53,7 @@
     <script>
 
       (function () {
-        var BUILD = "9682dc94";
+        var BUILD = "86361319";
         window.TOWER_BUILD = BUILD;
         var qs = new URLSearchParams(location.search);
         if (qs.get("v") === BUILD) return;
@@ -201,10 +201,11 @@
         if (params.get("verify818") === "1") args.push("--verify818");
         if (params.get("perf") === "1") args.push("--perf");
         if (params.get("qa") === "1") args.push("--qa");
+        if (params.get("dev") === "1") args.push("--dev");
         window.Module = {
           locateFile: function (path) {
             if (!path) return path;
-            return path.indexOf("?") >= 0 ? path : (path + "?v=9682dc94");
+            return path.indexOf("?") >= 0 ? path : (path + "?v=86361319");
           },
           arguments: args,
           INITIAL_MEMORY: 268435456,
@@ -236,13 +237,27 @@
             Module.setStatus(left ? "불러오는 중… (" + (this.totalDependencies - left) + "/" + this.totalDependencies + ")" : "준비 완료");
           }
         };
+        // v0.9.3 개발자 도구 기록 내보내기: 게임이 제목을 'TOWERDL|경로|이름'으로 바꾸면 저장 폴더 파일을 내려받는다
+        setInterval(function () {
+          var t = document.title || "";
+          if (t.indexOf("TOWERDL|") !== 0) return;
+          var parts = t.split("|"); document.title = "더 타워 (The Tower)";
+          try {
+            var fs = window.__towerFS; if (!fs) return;
+            var data = fs.readFile(parts[1]);
+            var blob = new Blob([data], { type: /\.csv$/.test(parts[2]) ? "text/csv" : "application/json" });
+            var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = parts[2];
+            document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+            window.__towerLastDownload = { name: parts[2], bytes: data.length };
+          } catch (e) { console.warn("download failed", e); }
+        }, 400);
         Module.setStatus("불러오는 중…");
         window.onerror = function () { Module.setStatus("오류가 났습니다. 콘솔을 확인하세요."); };
         window.applicationLoad = function () { fitCanvas(); Love(Module); glReady = true; updateOrient(); };
         updateOrient();
       })();
     </script>
-    <script type="text/javascript" src="game.js?v=9682dc94"></script>
-    <script async type="text/javascript" src="love.js?v=9682dc94" onload="applicationLoad(this)"></script>
+    <script type="text/javascript" src="game.js?v=86361319"></script>
+    <script async type="text/javascript" src="love.js?v=86361319" onload="applicationLoad(this)"></script>
   </body>
 </html>
