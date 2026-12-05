@@ -1,9 +1,13 @@
 {
-  "bytes": 44701382,
-  "sha256": "ec44fd4b547343b265e637126fe1d603931291413a736db9d0dcad313a009041",
+  "bytes": 23696703,
+  "sha256": "961ad02523d0006d30325ce1bcb4b476e65602a3089354dfd3d8f88255b0a165",
   "parts": [
-    "game.data.ec44fd4b.part1",
-    "game.data.ec44fd4b.part2",
-    "game.data.ec44fd4b.part3"
-  ]
+    "game.data"
+  ],
+  "lazy": {
+    "cutins.95eba585.pack": {
+      "bytes": 19911214,
+      "sha256": "531ab57f7c1d40165d326817588acd0df79d7cc03a7b97c5925f9d5dd85987ee"
+    }
+  }
 }

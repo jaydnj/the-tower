@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="format-detection" content="telephone=no">
-    <title>더 타워 (The Tower) - 프로토타입 v1.0.3</title>
+    <title>더 타워 (The Tower) - 프로토타입 v1.0.4</title>
     <style>
       * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
       html, body {
@@ -40,7 +40,7 @@
     </style>
   </head>
   <body>
-    <div id="buildver">v1.0.3 · 661eaa1c</div>
+    <div id="buildver">v1.0.4 · c553c2ed</div>
     <script>/* v0.8: 빌드 번호가 HUD(신분·알림)를 가리지 않게 4초 뒤 숨김 */
       setTimeout(function () { var b = document.getElementById("buildver"); if (b) { b.style.transition = "opacity .6s"; b.style.opacity = "0"; } }, 4000);</script>
     <div id="start">탭하여 시작<p>소리를 켜고 게임을 시작합니다. 이후에도 화면을 한 번 탭하면 오디오가 풀립니다.</p></div>
@@ -53,7 +53,7 @@
     <script>
 
       (function () {
-        var BUILD = "661eaa1c";
+        var BUILD = "c553c2ed";
         window.TOWER_BUILD = BUILD;
         var qs = new URLSearchParams(location.search);
         if (qs.get("v") === BUILD) return;
@@ -190,22 +190,36 @@
           var canvas = loadingContext.canvas;
           loadingContext.fillStyle = "rgb(20, 20, 28)";
           loadingContext.fillRect(0, 0, canvas.width, canvas.height);
-          loadingContext.font = "20px sans-serif"; loadingContext.textAlign = "center";
+          loadingContext.font = "bold 26px sans-serif"; loadingContext.textAlign = "center";
           loadingContext.fillStyle = "#ffd54d";
-          loadingContext.fillText(text || "불러오는 중…", canvas.width / 2, canvas.height / 2);
+          // v1.0.4 받기 진행률 막대 ("Downloading data... (받은/전체)" 바이트)
+          var m = /\((\d+)\/(\d+)\)/.exec(text || "");
+          if (m && /Download/i.test(text) && +m[2] > 100000) {
+            var a = +m[1], b = +m[2], f = Math.max(0, Math.min(1, a / b));
+            loadingContext.fillText("더 타워 불러오는 중… " + Math.floor(f * 100) + "%", canvas.width / 2, canvas.height / 2 - 34);
+            var bw = canvas.width * 0.7, bx = (canvas.width - bw) / 2, by = canvas.height / 2 - 8;
+            loadingContext.fillStyle = "rgba(255,255,255,0.14)"; loadingContext.fillRect(bx, by, bw, 18);
+            loadingContext.fillStyle = "#ffd54d"; loadingContext.fillRect(bx, by, bw * f, 18);
+            loadingContext.font = "18px sans-serif"; loadingContext.fillStyle = "#cfcfd8";
+            loadingContext.fillText((a / 1048576).toFixed(1) + " / " + (b / 1048576).toFixed(1) + " MB · 처음 한 번만 오래 걸려요", canvas.width / 2, by + 50);
+            return;
+          }
+          var t = text || "불러오는 중…";
+          if (/^Downloading/i.test(t)) t = "게임 데이터 받는 중…";
+          else if (/Preparing|Running|dependencies/i.test(t)) t = "게임 준비 중…";
+          else if (/^불러오는 중… \(/.test(t)) t = "게임 준비 중… " + t.replace(/^불러오는 중… /, "");
+          loadingContext.fillText(t, canvas.width / 2, canvas.height / 2);
         }
         var params = new URLSearchParams(location.search);
         var args = ["./game.love"];
         if (params.get("autoboost") === "1") args.push("--autoboost");
-        if (params.get("verify817") === "1") args.push("--verify817");
-        if (params.get("verify818") === "1") args.push("--verify818");
         if (params.get("perf") === "1") args.push("--perf");
         if (params.get("qa") === "1") args.push("--qa");
         if (params.get("dev") === "1") args.push("--dev");
         window.Module = {
           locateFile: function (path) {
             if (!path) return path;
-            return path.indexOf("?") >= 0 ? path : (path + "?v=661eaa1c");
+            return path.indexOf("?") >= 0 ? path : (path + "?v=c553c2ed");
           },
           arguments: args,
           INITIAL_MEMORY: 268435456,
@@ -228,6 +242,7 @@
               document.getElementById("loadingCanvas").style.display = "none";
               document.getElementById("canvas").style.visibility = "visible";
               fitCanvas();
+              loadCutinPack();
             }
           },
           totalDependencies: 0, remainingDependencies: 0,
@@ -237,6 +252,76 @@
             Module.setStatus(left ? "불러오는 중… (" + (this.totalDependencies - left) + "/" + this.totalDependencies + ")" : "준비 완료");
           }
         };
+        // v1.0.4 컷인 원본 지연 받기: game.data를 25MB 아래로 줄이려고 컷인 원본(약 20MB)은 게임이 뜬 뒤 따로 받는다.
+        // 메모리 파일 /tower-cutins.zip 으로 쓰면 게임(src/assetpack.lua)이 마운트한다. IndexedDB(저장)에는 쓰지 않는다.
+        var CUTIN_PACK = "cutins.95eba585.pack", cutinTried = 0;
+        function loadCutinPack() {
+          if (cutinTried > 2 || CUTIN_PACK.indexOf("__") === 0 || window.__towerCutins) return;
+          cutinTried++;
+          fetch(Module.locateFile ? Module.locateFile(CUTIN_PACK) : CUTIN_PACK).then(function (r) {
+            if (!r.ok) throw Error("cutins HTTP " + r.status); return r.arrayBuffer();
+          }).then(function (buf) {
+            (function put() {
+              var fs = window.__towerFS; if (!fs) { setTimeout(put, 500); return; }
+              fs.writeFile("/tower-cutins.zip", new Uint8Array(buf));
+              window.__towerCutins = buf.byteLength; console.log("[tower] cutins pack", buf.byteLength);
+            })();
+          }).catch(function (e) { console.warn("cutins pack failed", e); setTimeout(loadCutinPack, 8000); });
+        }
+        // v1.0.4 저장 내보내기 · 가져오기 창 (게임이 저장 폴더에 export.txt / import_request.txt를 쓰면 띄운다)
+        function saveDir(fs) {
+          var c = ["/home/web_user/love/the-tower", "/home/web_user/.local/share/love/the-tower"];
+          for (var i = 0; i < c.length; i++) { try { if (fs.analyzePath(c[i]).exists) return c[i]; } catch (e) {} }
+          return c[0];
+        }
+        function towerModal(title, body, value, readOnly, onOk, okLabel) {
+          var bg = document.createElement("div");
+          bg.id = "towerModal";
+          bg.style.cssText = "position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px;touch-action:auto";
+          var box = document.createElement("div");
+          box.style.cssText = "width:min(560px,100%);background:#1b1b24;border:1px solid #ffd54d55;border-radius:14px;padding:16px;color:#eee;font-size:15px;user-select:text;-webkit-user-select:text";
+          box.innerHTML = '<div style="font-weight:800;color:#ffd54d;font-size:18px;margin-bottom:6px"></div><div style="color:#bbb;margin-bottom:10px;line-height:1.45"></div>';
+          box.children[0].textContent = title; box.children[1].textContent = body;
+          var ta = document.createElement("textarea");
+          ta.style.cssText = "width:100%;height:150px;background:#0e0e14;color:#e8e8f0;border:1px solid #444;border-radius:8px;font:12px monospace;padding:8px;user-select:text;-webkit-user-select:text;touch-action:auto";
+          ta.value = value || ""; ta.readOnly = !!readOnly; ta.spellcheck = false;
+          box.appendChild(ta);
+          var row = document.createElement("div"); row.style.cssText = "display:flex;gap:8px;justify-content:flex-end;margin-top:10px";
+          function btn(label, fn, main) {
+            var b = document.createElement("button"); b.textContent = label;
+            b.style.cssText = "font-size:16px;font-weight:700;padding:10px 16px;border-radius:10px;border:0;" + (main ? "background:#ffd54d;color:#222" : "background:#333;color:#ddd");
+            b.addEventListener("click", fn); row.appendChild(b); return b;
+          }
+          function close() { bg.remove(); try { document.getElementById("canvas").focus(); } catch (e) {} }
+          btn("닫기", close);
+          if (readOnly) btn("복사", function () {
+            ta.select(); var ok = false;
+            try { ok = document.execCommand("copy"); } catch (e) {}
+            if (navigator.clipboard) navigator.clipboard.writeText(ta.value).then(function () { this.textContent = "복사됨"; }.bind(this), function () {});
+            else if (ok) this.textContent = "복사됨";
+          }, true);
+          else btn(okLabel || "가져오기", function () { if (onOk(ta.value.trim()) !== false) close(); }, true);
+          box.appendChild(row); bg.appendChild(box); document.body.appendChild(bg);
+          ["pointerdown", "pointerup", "touchstart", "touchend", "mousedown", "mouseup", "keydown", "keyup", "keypress", "wheel"].forEach(function (ev) { bg.addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: true }); });
+          setTimeout(function () { ta.focus(); if (readOnly) ta.select(); }, 50);
+        }
+        setInterval(function () {
+          var fs = window.__towerFS; if (!fs || document.getElementById("towerModal")) return;
+          var dir = saveDir(fs);
+          try {
+            if (fs.analyzePath(dir + "/export.txt").exists) {
+              var str = fs.readFile(dir + "/export.txt", { encoding: "utf8" }); fs.unlink(dir + "/export.txt");
+              window.__towerLastExport = str.length;
+              towerModal("저장 내보내기", "아래 문자열 전체를 복사해서 메모 앱 등에 보관하세요. 다른 기기나 브라우저에서 '더보기 → 저장 가져오기'에 붙여 넣으면 이어서 할 수 있어요.", str, true);
+            } else if (fs.analyzePath(dir + "/import_request.txt").exists) {
+              fs.unlink(dir + "/import_request.txt");
+              towerModal("저장 가져오기", "내보낸 저장 문자열(TOWER1:…)을 붙여 넣으세요. 지금 저장은 save.before-import.json으로 남겨 둬요.", "", false, function (v) {
+                if (v.indexOf("TOWER1:") !== 0) { alert("TOWER1: 로 시작하는 저장 문자열이 아니에요"); return false; }
+                fs.writeFile(dir + "/import.txt", v);
+              }, "가져오기");
+            }
+          } catch (e) { console.warn("save bridge", e); }
+        }, 500);
         // v0.9.3 개발자 도구 기록 내보내기: 게임이 제목을 'TOWERDL|경로|이름'으로 바꾸면 저장 폴더 파일을 내려받는다
         setInterval(function () {
           var t = document.title || "";
@@ -257,7 +342,7 @@
         updateOrient();
       })();
     </script>
-    <script type="text/javascript" src="game.js?v=661eaa1c"></script>
-    <script async type="text/javascript" src="love.js?v=661eaa1c" onload="applicationLoad(this)"></script>
+    <script type="text/javascript" src="game.js?v=c553c2ed"></script>
+    <script async type="text/javascript" src="love.js?v=c553c2ed" onload="applicationLoad(this)"></script>
   </body>
 </html>
