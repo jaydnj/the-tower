@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="format-detection" content="telephone=no">
-    <title>더 타워 (The Tower) - 프로토타입 v1.0.5</title>
+    <title>더 타워 (The Tower) - 프로토타입 v1.0.6</title>
     <style>
       * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
       html, body {
@@ -28,22 +28,26 @@
         padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
       #stage { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: #000; position: relative; overflow: hidden; }
       #loadingCanvas { position: absolute; max-width: 100%; max-height: 100%; }
-      #canvas { image-rendering: pixelated; display: block; border: 0; padding: 0; margin: 0; background: #000; visibility: hidden; touch-action: none; -ms-touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; flex: none; }
+      #canvas { image-rendering: auto; display: block; border: 0; padding: 0; margin: 0; background: #000; visibility: hidden; touch-action: none; -ms-touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; flex: none; }
       #app, #stage { touch-action: none; overscroll-behavior: none; }
       #start { display: none; position: fixed; inset: 0; z-index: 15; background: rgba(8,8,12,0.86); color: #ffd54d;
         align-items: center; justify-content: center; flex-direction: column; font-size: 22px; font-weight: 800; text-align: center; padding: 24px; }
       #start.show { display: flex; }
       #start p { color: #ccc; font-size: 14px; font-weight: 500; margin-top: 10px; }
-      #buildver { position: fixed; top: 8px; right: 8px; z-index: 20; pointer-events: none;
+      /* v1.0.6 로딩 중에는 오버레이 안에 진행률(%) + 막대, 준비되면 '탭하여 시작' */
+      #startBar { width: 70%; max-width: 320px; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.16); margin-top: 14px; overflow: hidden; }
+      #startBar i { display: block; height: 100%; width: 0; background: #ffd54d; transition: width .2s; }
+      #start.ready #startBar { display: none; }
+      #buildver { position: fixed; bottom: calc(8px + env(safe-area-inset-bottom)); left: 8px; z-index: 20; pointer-events: none;   /* v1.0.6 오른쪽 위(알림 벨) → 왼쪽 아래 */
         font-size: 11px; font-weight: 700; color: rgba(255,213,77,0.92);
         background: rgba(0,0,0,0.5); padding: 3px 8px; border-radius: 8px; letter-spacing: 0.02em; }
     </style>
   </head>
   <body>
-    <div id="buildver">v1.0.5 · 6fced473</div>
+    <div id="buildver">v1.0.6 · 1580a005</div>
     <script>/* v0.8: 빌드 번호가 HUD(신분·알림)를 가리지 않게 4초 뒤 숨김 */
       setTimeout(function () { var b = document.getElementById("buildver"); if (b) { b.style.transition = "opacity .6s"; b.style.opacity = "0"; } }, 4000);</script>
-    <div id="start">탭하여 시작<p>소리를 켜고 게임을 시작합니다. 이후에도 화면을 한 번 탭하면 오디오가 풀립니다.</p></div>
+    <div id="start"><div id="startMsg">불러오는 중…</div><div id="startBar"><i></i></div><p id="startSub">처음 한 번만 오래 걸려요</p></div>
     <div id="app">
       <div id="stage">
         <canvas id="loadingCanvas" oncontextmenu="event.preventDefault()" width="800" height="600"></canvas>
@@ -53,7 +57,7 @@
     <script>
 
       (function () {
-        var BUILD = "6fced473";
+        var BUILD = "1580a005";
         window.TOWER_BUILD = BUILD;
         var qs = new URLSearchParams(location.search);
         if (qs.get("v") === BUILD) return;
@@ -68,9 +72,21 @@
       })();
       // v0.6: 렌더 해상도 상한(DPR 2). 3x 폰에서도 선명하고 채움 비용은 절반 이하.
       (function () {
+        // v1.0.6 상한 2 → 2.5 (3x 폰에서 1.5배 비정수 확대 계단 완화). 지난번에 느렸으면(평균 45fps 미만) 2로 시작.
         var real = window.devicePixelRatio || 1;
-        var cap = Math.min(real, 2);
+        var slow = false; try { slow = localStorage.getItem("towerDpr") === "2"; } catch (e) {}
+        var cap = Math.min(real, slow ? 2 : 2.5);
+        window.__towerDprCap = cap;
         try { Object.defineProperty(window, "devicePixelRatio", { get: function () { return cap; }, configurable: true }); } catch (e) {}
+        window.__towerMeasureFps = function () {
+          if (cap <= 2) return;
+          var n = 0, t0 = 0;
+          function tick(t) { if (!t0) t0 = t; n++; if (t - t0 < 6000) { requestAnimationFrame(tick); return; }
+            var fps = n * 1000 / (t - t0); window.__towerFps = fps;
+            if (fps < 45) { try { localStorage.setItem("towerDpr", "2"); } catch (e) {} cap = 2; window.__towerDprCap = 2; window.dispatchEvent(new Event("resize")); }
+            else { try { localStorage.removeItem("towerDpr"); } catch (e) {} } }
+          setTimeout(function () { requestAnimationFrame(tick); }, 3000);
+        };
       })();
       (function () {
         var isTouch = ("ontouchstart" in window) || (navigator.maxTouchPoints > 0) ||
@@ -149,12 +165,28 @@
         }
         var startEl = document.getElementById("start");
         if (isTouch) startEl.classList.add("show");
-        function dismissStart() {
+        // v1.0.6 오버레이: 준비 전 탭은 무시. 닫는 탭은 400ms 동안 캔버스로 넘어가지 않게 막는다(새 게임 버튼 오탭 방지).
+        var blockUntil = 0;
+        window.__towerStartReady = function () {
+          startEl.classList.add("ready");
+          document.getElementById("startMsg").textContent = "탭하여 시작";
+          document.getElementById("startSub").textContent = "화면을 한 번 탭하면 타이틀로 들어가요";
+        };
+        function dismissStart(e) {
+          if (e) { e.preventDefault(); e.stopPropagation(); }
+          if (!startEl.classList.contains("ready") || !startEl.classList.contains("show")) return;
+          blockUntil = Date.now() + 400;
           startEl.classList.remove("show"); unlockAudio();
           var c = document.getElementById("canvas"); if (c) c.focus(); window.focus();
         }
-        startEl.addEventListener("pointerup", function (e) { e.preventDefault(); dismissStart(); }, { passive: false });
-        startEl.addEventListener("click", function (e) { e.preventDefault(); dismissStart(); });
+        ["touchstart", "touchend", "touchmove", "mousedown", "mouseup", "click", "pointerdown", "pointerup"].forEach(function (ev) {
+          window.addEventListener(ev, function (e) {
+            if (Date.now() < blockUntil && e.target && e.target.id === "canvas") { e.stopImmediatePropagation(); if (e.cancelable) e.preventDefault(); }
+          }, { capture: true, passive: false });
+        });
+        startEl.addEventListener("touchend", dismissStart, { passive: false });
+        startEl.addEventListener("pointerup", dismissStart, { passive: false });
+        startEl.addEventListener("click", dismissStart);
 
         // Keep browser accessibility zoom out of Emscripten's game input.
         window.addEventListener('wheel', function(e) {
@@ -196,6 +228,9 @@
           var m = /\((\d+)\/(\d+)\)/.exec(text || "");
           if (m && /Download/i.test(text) && +m[2] > 100000) {
             var a = +m[1], b = +m[2], f = Math.max(0, Math.min(1, a / b));
+            try { document.getElementById("startMsg").textContent = "불러오는 중 " + Math.floor(f * 100) + "%";
+                  document.querySelector("#startBar i").style.width = (f * 100).toFixed(1) + "%";
+                  document.getElementById("startSub").textContent = (a / 1048576).toFixed(1) + " / " + (b / 1048576).toFixed(1) + " MB · 처음 한 번만 오래 걸려요"; } catch (e) {}
             loadingContext.fillText("더 타워 불러오는 중… " + Math.floor(f * 100) + "%", canvas.width / 2, canvas.height / 2 - 34);
             var bw = canvas.width * 0.7, bx = (canvas.width - bw) / 2, by = canvas.height / 2 - 8;
             loadingContext.fillStyle = "rgba(255,255,255,0.14)"; loadingContext.fillRect(bx, by, bw, 18);
@@ -209,6 +244,7 @@
           else if (/Preparing|Running|dependencies/i.test(t)) t = "게임 준비 중…";
           else if (/^불러오는 중… \(/.test(t)) t = "게임 준비 중… " + t.replace(/^불러오는 중… /, "");
           loadingContext.fillText(t, canvas.width / 2, canvas.height / 2);
+          try { if (!startEl.classList.contains("ready")) { document.getElementById("startMsg").textContent = t; if (/준비/.test(t)) document.querySelector("#startBar i").style.width = "100%"; } } catch (e) {}
         }
         var params = new URLSearchParams(location.search);
         var args = ["./game.love"];
@@ -219,7 +255,7 @@
         window.Module = {
           locateFile: function (path) {
             if (!path) return path;
-            return path.indexOf("?") >= 0 ? path : (path + "?v=6fced473");
+            return path.indexOf("?") >= 0 ? path : (path + "?v=1580a005");
           },
           arguments: args,
           INITIAL_MEMORY: 268435456,
@@ -243,6 +279,8 @@
               document.getElementById("canvas").style.visibility = "visible";
               fitCanvas();
               loadCutinPack();
+              if (window.__towerStartReady) window.__towerStartReady();
+              if (window.__towerMeasureFps) window.__towerMeasureFps();
             }
           },
           totalDependencies: 0, remainingDependencies: 0,
@@ -254,7 +292,7 @@
         };
         // v1.0.4 컷인 원본 지연 받기: game.data를 25MB 아래로 줄이려고 컷인 원본(약 20MB)은 게임이 뜬 뒤 따로 받는다.
         // 메모리 파일 /tower-cutins.zip 으로 쓰면 게임(src/assetpack.lua)이 마운트한다. IndexedDB(저장)에는 쓰지 않는다.
-        var CUTIN_PACK = "cutins.95eba585.pack", cutinTried = 0;
+        var CUTIN_PACK = "cutins.b9559e23.pack", cutinTried = 0;
         function loadCutinPack() {
           if (cutinTried > 2 || CUTIN_PACK.indexOf("__") === 0 || window.__towerCutins) return;
           cutinTried++;
@@ -342,7 +380,7 @@
         updateOrient();
       })();
     </script>
-    <script type="text/javascript" src="game.js?v=6fced473"></script>
-    <script async type="text/javascript" src="love.js?v=6fced473" onload="applicationLoad(this)"></script>
+    <script type="text/javascript" src="game.js?v=1580a005"></script>
+    <script async type="text/javascript" src="love.js?v=1580a005" onload="applicationLoad(this)"></script>
   </body>
 </html>
