@@ -23,3 +23,22 @@
   승급·시즌, 성장, 경제, 인맥 이벤트를 각각 (또는 카테고리 공유
   제네릭으로) 다룹니다. 소소 운은 하루 1회·반화면 축약 연출입니다.
   인게임 '갤러리'에서 해금된 컷인을 다시 볼 수 있습니다 (디버그 F8은 전부 열람).
+
+2026-11-30 v0.8.18 birth scene correction: baby_neutral full and thumbnail derive from
+baby_family_smiling---00a6f201-20e8-417d-9c11-eb08a1929cd1.png.
+Both fictional parents smile at their baby; mother face visible. Master retained in
+art/source/event-remediation (complete source archive only). Rejected pose-hidden
+variants are not used. See art/audit/import-manifest.json for provenance.
+
+2026-12-09 v1.1.3 카지노 · 골목 포커 배경 (assets/casino/, portrait/)
+  backroom_poker · casino_poker · vip_poker · casino_table · vip_table (가로 1280×720, 세로 720×1280 JPEG).
+  GenerateImage로 직접 생성한 애니 키프레임 풍 자체 에셋. 등장 인물(망치·번개·곰발·최여사·김대리·민수·박회장·한나·
+  도회장·서마담·레오·윤고문·딜러 지은·딜러 현우)은 모두 가상의 성인이며 실존 인물·상표·로고·카지노 브랜드를 쓰지 않음.
+  펠트 위 카드·칩은 그림에 넣지 않고 게임에서 그린다. 이 저장소의 일부로 사용할 수 있습니다.
+  (v1.1.3 추가) salon_poker (가로 · 세로): 위와 같은 방식의 자체 생성 원화. 등장 인물 오여사 · 한이사장 · 하준 · 딜러 도현은 가상의 성인이며
+  실존 인물·상표를 쓰지 않음.
+(v1.1.4 추가) slot_hall (가로 · 세로) · slot_symbols (릴 기호 7 · BAR · 체리 · 벨 · 레몬 · 자두): 같은 방식의 자체 생성 원화. 낡은 슬롯 기계 · 간판 문구
+  LUCKY 777은 게임에서 그리며 실존 상표·로고를 쓰지 않음. 점장 · 잠바 아저씨 · 단골 할머니는 가상의 성인.
+(v1.1.4 제거) pachinko_hall.jpg: 빠찡코를 777 슬롯으로 바꾸며 삭제.
+(v1.1.5 변경) backroom_poker · casino_poker · vip_poker · salon_poker (가로 · 세로) 8장: 같은 방식의 자체 생성 원화로 다시 그림(같은 가상의 성인 인물들이 카메라가 아닌 자기 패 · 칩 · 상대를 보는 장면). 실존 인물 · 상표 · 로고 없음.
+(v1.1.6 추가) slot_casino · slot_vip · slot_salon (가로 · 세로) 6장: 같은 방식의 자체 생성 원화(타워 카지노 네온 크롬 · VIP 골드 라커 · 스카이 살롱 크리스탈 기계 + 배경). 간판 문구(NEON CHROME · GOLD LABEL · CRYSTAL SKY)는 게임에서 그리며 실존 상표 · 로고 · 인물 없음.
