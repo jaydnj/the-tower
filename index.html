@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="format-detection" content="telephone=no">
-    <title>더 타워 (The Tower) - 프로토타입 v1.3.0.1</title>
+    <title>더 타워 (The Tower) - 프로토타입 v1.3.1</title>
     <style>
       * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
       html, body {
@@ -44,7 +44,7 @@
     </style>
   </head>
   <body>
-    <div id="buildver">v1.3.0.1 · 5aedd292</div>
+    <div id="buildver">v1.3.1 · 11979081</div>
     <script>/* v0.8: 빌드 번호가 HUD(신분·알림)를 가리지 않게 4초 뒤 숨김 */
       setTimeout(function () { var b = document.getElementById("buildver"); if (b) { b.style.transition = "opacity .6s"; b.style.opacity = "0"; } }, 4000);</script>
     <div id="start"><div id="startMsg">불러오는 중…</div><div id="startBar"><i></i></div><p id="startSub">처음 한 번만 오래 걸려요</p></div>
@@ -57,7 +57,7 @@
     <script>
 
       (function () {
-        var BUILD = "5aedd292";
+        var BUILD = "11979081";
         window.TOWER_BUILD = BUILD;
         var qs = new URLSearchParams(location.search);
         if (qs.get("v") === BUILD) return;
@@ -255,7 +255,7 @@
         window.Module = {
           locateFile: function (path) {
             if (!path) return path;
-            return path.indexOf("?") >= 0 ? path : (path + "?v=5aedd292");
+            return path.indexOf("?") >= 0 ? path : (path + "?v=11979081");
           },
           arguments: args,
           INITIAL_MEMORY: 268435456,
@@ -278,7 +278,7 @@
               document.getElementById("loadingCanvas").style.display = "none";
               document.getElementById("canvas").style.visibility = "visible";
               fitCanvas();
-              loadCutinPack(); setTimeout(loadRomancePack, 1500);
+              loadCutinPack(); setTimeout(loadRomancePack, 1500); setTimeout(loadOutfitsPack, 2500);
               if (window.__towerStartReady) window.__towerStartReady();
               if (window.__towerMeasureFps) window.__towerMeasureFps();
             }
@@ -307,7 +307,7 @@
           }).catch(function (e) { console.warn("cutins pack failed", e); setTimeout(loadCutinPack, 8000); });
         }
         // v1.2.0 로맨스 표정·컷인 팩: 같은 방식으로 /tower-romance.zip (src/assetpack.lua가 마운트)
-        var ROMANCE_PACK = "romance.9b4e0550.pack", romanceTried = 0;
+        var ROMANCE_PACK = "romance.95d63d34.pack", romanceTried = 0;
         function loadRomancePack() {
           if (romanceTried > 2 || ROMANCE_PACK.indexOf("__") === 0 || window.__towerRomance) return;
           romanceTried++;
@@ -320,6 +320,21 @@
               window.__towerRomance = buf.byteLength; console.log("[tower] romance pack", buf.byteLength);
             })();
           }).catch(function (e) { console.warn("romance pack failed", e); setTimeout(loadRomancePack, 8000); });
+        }
+        // v1.3.1 의상 세트 7.2등신 일러스트·아이콘 팩: 같은 방식으로 /tower-outfits.zip (src/assetpack.lua가 마운트)
+        var OUTFITS_PACK = "outfits.1b751a00.pack", outfitsTried = 0;
+        function loadOutfitsPack() {
+          if (outfitsTried > 2 || OUTFITS_PACK.indexOf("__") === 0 || window.__towerOutfits) return;
+          outfitsTried++;
+          fetch(Module.locateFile ? Module.locateFile(OUTFITS_PACK) : OUTFITS_PACK).then(function (r) {
+            if (!r.ok) throw Error("outfits HTTP " + r.status); return r.arrayBuffer();
+          }).then(function (buf) {
+            (function put() {
+              var fs = window.__towerFS; if (!fs) { setTimeout(put, 500); return; }
+              fs.writeFile("/tower-outfits.zip", new Uint8Array(buf));
+              window.__towerOutfits = buf.byteLength; console.log("[tower] outfits pack", buf.byteLength);
+            })();
+          }).catch(function (e) { console.warn("outfits pack failed", e); setTimeout(loadOutfitsPack, 8000); });
         }
         // v1.0.4 저장 내보내기 · 가져오기 창 (게임이 저장 폴더에 export.txt / import_request.txt를 쓰면 띄운다)
         function saveDir(fs) {
@@ -395,7 +410,7 @@
         updateOrient();
       })();
     </script>
-    <script type="text/javascript" src="game.js?v=5aedd292"></script>
-    <script async type="text/javascript" src="love.js?v=5aedd292" onload="applicationLoad(this)"></script>
+    <script type="text/javascript" src="game.js?v=11979081"></script>
+    <script async type="text/javascript" src="love.js?v=11979081" onload="applicationLoad(this)"></script>
   </body>
 </html>
