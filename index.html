@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="format-detection" content="telephone=no">
-    <title>더 타워 (The Tower) - 프로토타입 v1.3.5.1</title>
+    <title>더 타워 (The Tower) - 프로토타입 v1.3.6</title>
     <style>
       * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
       html, body {
@@ -44,7 +44,7 @@
     </style>
   </head>
   <body>
-    <div id="buildver">v1.3.5.1 · af8c212e</div>
+    <div id="buildver">v1.3.6 · 1a39eb55</div>
     <script>/* v0.8: 빌드 번호가 HUD(신분·알림)를 가리지 않게 4초 뒤 숨김 */
       setTimeout(function () { var b = document.getElementById("buildver"); if (b) { b.style.transition = "opacity .6s"; b.style.opacity = "0"; } }, 4000);</script>
     <div id="start"><div id="startMsg">불러오는 중…</div><div id="startBar"><i></i></div><p id="startSub">처음 한 번만 오래 걸려요</p></div>
@@ -57,7 +57,7 @@
     <script>
 
       (function () {
-        var BUILD = "af8c212e";
+        var BUILD = "1a39eb55";
         window.TOWER_BUILD = BUILD;
         var qs = new URLSearchParams(location.search);
         if (qs.get("v") === BUILD) return;
@@ -255,7 +255,7 @@
         window.Module = {
           locateFile: function (path) {
             if (!path) return path;
-            return path.indexOf("?") >= 0 ? path : (path + "?v=af8c212e");
+            return path.indexOf("?") >= 0 ? path : (path + "?v=1a39eb55");
           },
           arguments: args,
           INITIAL_MEMORY: 268435456,
@@ -307,7 +307,7 @@
           }).catch(function (e) { console.warn("cutins pack failed", e); setTimeout(loadCutinPack, 8000); });
         }
         // v1.2.0 로맨스 표정·컷인 팩: 같은 방식으로 /tower-romance.zip (src/assetpack.lua가 마운트)
-        var ROMANCE_PACK = "romance.d5f03ca9.pack", romanceTried = 0;
+        var ROMANCE_PACK = "romance.6e1afd27.pack", romanceTried = 0;
         function loadRomancePack() {
           if (romanceTried > 2 || ROMANCE_PACK.indexOf("__") === 0 || window.__towerRomance) return;
           romanceTried++;
@@ -474,7 +474,7 @@
         updateOrient();
       })();
     </script>
-    <script type="text/javascript" src="game.js?v=af8c212e"></script>
-    <script async type="text/javascript" src="love.js?v=af8c212e" onload="applicationLoad(this)"></script>
+    <script type="text/javascript" src="game.js?v=1a39eb55"></script>
+    <script async type="text/javascript" src="love.js?v=1a39eb55" onload="applicationLoad(this)"></script>
   </body>
 </html>
