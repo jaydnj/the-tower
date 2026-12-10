@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="format-detection" content="telephone=no">
-    <title>더 타워 (The Tower) - 프로토타입 v1.3.2.2</title>
+    <title>더 타워 (The Tower) - 프로토타입 v1.3.3</title>
     <style>
       * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
       html, body {
@@ -44,7 +44,7 @@
     </style>
   </head>
   <body>
-    <div id="buildver">v1.3.2.2 · 04277b7a</div>
+    <div id="buildver">v1.3.3 · 2ce583c3</div>
     <script>/* v0.8: 빌드 번호가 HUD(신분·알림)를 가리지 않게 4초 뒤 숨김 */
       setTimeout(function () { var b = document.getElementById("buildver"); if (b) { b.style.transition = "opacity .6s"; b.style.opacity = "0"; } }, 4000);</script>
     <div id="start"><div id="startMsg">불러오는 중…</div><div id="startBar"><i></i></div><p id="startSub">처음 한 번만 오래 걸려요</p></div>
@@ -57,7 +57,7 @@
     <script>
 
       (function () {
-        var BUILD = "04277b7a";
+        var BUILD = "2ce583c3";
         window.TOWER_BUILD = BUILD;
         var qs = new URLSearchParams(location.search);
         if (qs.get("v") === BUILD) return;
@@ -255,7 +255,7 @@
         window.Module = {
           locateFile: function (path) {
             if (!path) return path;
-            return path.indexOf("?") >= 0 ? path : (path + "?v=04277b7a");
+            return path.indexOf("?") >= 0 ? path : (path + "?v=2ce583c3");
           },
           arguments: args,
           INITIAL_MEMORY: 268435456,
@@ -292,7 +292,7 @@
         };
         // v1.0.4 컷인 원본 지연 받기: game.data를 25MB 아래로 줄이려고 컷인 원본(약 20MB)은 게임이 뜬 뒤 따로 받는다.
         // 메모리 파일 /tower-cutins.zip 으로 쓰면 게임(src/assetpack.lua)이 마운트한다. IndexedDB(저장)에는 쓰지 않는다.
-        var CUTIN_PACK = "cutins.3f8050d3.pack", cutinTried = 0;
+        var CUTIN_PACK = "cutins.caed0955.pack", cutinTried = 0;
         function loadCutinPack() {
           if (cutinTried > 2 || CUTIN_PACK.indexOf("__") === 0 || window.__towerCutins) return;
           cutinTried++;
@@ -307,7 +307,7 @@
           }).catch(function (e) { console.warn("cutins pack failed", e); setTimeout(loadCutinPack, 8000); });
         }
         // v1.2.0 로맨스 표정·컷인 팩: 같은 방식으로 /tower-romance.zip (src/assetpack.lua가 마운트)
-        var ROMANCE_PACK = "romance.df85335a.pack", romanceTried = 0;
+        var ROMANCE_PACK = "romance.d5f03ca9.pack", romanceTried = 0;
         function loadRomancePack() {
           if (romanceTried > 2 || ROMANCE_PACK.indexOf("__") === 0 || window.__towerRomance) return;
           romanceTried++;
@@ -415,9 +415,9 @@
           var box = document.createElement("div");
           box.style.cssText = "width:min(420px,100%);background:#1b1b24;border:1px solid #ffd54d77;border-radius:14px;padding:18px;color:#eee;font-size:15px";
           var t = document.createElement("div"); t.textContent = "주인공 이름"; t.style.cssText = "font-weight:800;color:#ffd54d;font-size:20px;margin-bottom:6px";
-          var d = document.createElement("div"); d.textContent = "한글·영문·숫자 최대 8글자 · 비우면 ‘회로’"; d.style.cssText = "color:#bbb;margin-bottom:12px;line-height:1.45";
+          var d = document.createElement("div"); d.textContent = "한글·영문·숫자 최대 8글자 · 이름을 입력해야 시작할 수 있어요"; d.style.cssText = "color:#bbb;margin-bottom:12px;line-height:1.45";
           var inp = document.createElement("input");
-          inp.type = "text"; inp.maxLength = 8; inp.value = initial || ""; inp.placeholder = "회로"; inp.id = "towerNameInput";
+          inp.type = "text"; inp.maxLength = 8; inp.value = initial || ""; inp.placeholder = "이름 입력"; inp.id = "towerNameInput";
           inp.autocomplete = "off"; inp.spellcheck = false; inp.setAttribute("autocapitalize", "off"); inp.setAttribute("enterkeyhint", "done");
           inp.style.cssText = "width:100%;box-sizing:border-box;background:#0e0e14;color:#fff;border:2px solid #ffd54d;border-radius:10px;padding:14px;font-size:22px;text-align:center;user-select:text;-webkit-user-select:text";
           var row = document.createElement("div"); row.style.cssText = "display:flex;gap:10px;justify-content:flex-end;margin-top:14px";
@@ -431,10 +431,14 @@
             b.addEventListener("click", fn); row.appendChild(b);
           }
           btn("취소", function () { done(false); });
-          btn("확인", function () { done(true); }, true);
+          btn("확인", function () { if (inp.value.trim() !== "") done(true); }, true);
+          // v1.3.3 기본 이름 없음: 빈칸이면 확인 버튼을 끈다 (Enter 도 무시)
+          var okBtn = row.lastChild;
+          function syncOk() { var empty = inp.value.trim() === ""; okBtn.disabled = empty; okBtn.style.opacity = empty ? "0.4" : "1"; okBtn.style.cursor = empty ? "not-allowed" : "pointer"; }
+          inp.addEventListener("input", syncOk); inp.addEventListener("compositionend", syncOk); syncOk();
           inp.addEventListener("keydown", function (e) {
             if (e.isComposing || e.keyCode === 229) return;   // 한글 조합 중 Enter 는 글자 확정용
-            if (e.key === "Enter") { e.preventDefault(); done(true); }
+            if (e.key === "Enter") { e.preventDefault(); if (inp.value.trim() !== "") done(true); }
           });
           box.appendChild(t); box.appendChild(d); box.appendChild(inp); box.appendChild(row); bg.appendChild(box); document.body.appendChild(bg);
           ["pointerdown", "pointerup", "touchstart", "touchend", "mousedown", "mouseup", "keydown", "keyup", "keypress", "wheel"].forEach(function (ev) { bg.addEventListener(ev, function (e) { e.stopPropagation(); }); });
@@ -470,7 +474,7 @@
         updateOrient();
       })();
     </script>
-    <script type="text/javascript" src="game.js?v=04277b7a"></script>
-    <script async type="text/javascript" src="love.js?v=04277b7a" onload="applicationLoad(this)"></script>
+    <script type="text/javascript" src="game.js?v=2ce583c3"></script>
+    <script async type="text/javascript" src="love.js?v=2ce583c3" onload="applicationLoad(this)"></script>
   </body>
 </html>
