@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="format-detection" content="telephone=no">
-    <title>더 타워 (The Tower) - 프로토타입 v1.3.2.1</title>
+    <title>더 타워 (The Tower) - 프로토타입 v1.3.2.2</title>
     <style>
       * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
       html, body {
@@ -44,7 +44,7 @@
     </style>
   </head>
   <body>
-    <div id="buildver">v1.3.2.1 · 5e98d99f</div>
+    <div id="buildver">v1.3.2.2 · 04277b7a</div>
     <script>/* v0.8: 빌드 번호가 HUD(신분·알림)를 가리지 않게 4초 뒤 숨김 */
       setTimeout(function () { var b = document.getElementById("buildver"); if (b) { b.style.transition = "opacity .6s"; b.style.opacity = "0"; } }, 4000);</script>
     <div id="start"><div id="startMsg">불러오는 중…</div><div id="startBar"><i></i></div><p id="startSub">처음 한 번만 오래 걸려요</p></div>
@@ -57,7 +57,7 @@
     <script>
 
       (function () {
-        var BUILD = "5e98d99f";
+        var BUILD = "04277b7a";
         window.TOWER_BUILD = BUILD;
         var qs = new URLSearchParams(location.search);
         if (qs.get("v") === BUILD) return;
@@ -255,7 +255,7 @@
         window.Module = {
           locateFile: function (path) {
             if (!path) return path;
-            return path.indexOf("?") >= 0 ? path : (path + "?v=5e98d99f");
+            return path.indexOf("?") >= 0 ? path : (path + "?v=04277b7a");
           },
           arguments: args,
           INITIAL_MEMORY: 268435456,
@@ -307,7 +307,7 @@
           }).catch(function (e) { console.warn("cutins pack failed", e); setTimeout(loadCutinPack, 8000); });
         }
         // v1.2.0 로맨스 표정·컷인 팩: 같은 방식으로 /tower-romance.zip (src/assetpack.lua가 마운트)
-        var ROMANCE_PACK = "romance.9b009662.pack", romanceTried = 0;
+        var ROMANCE_PACK = "romance.df85335a.pack", romanceTried = 0;
         function loadRomancePack() {
           if (romanceTried > 2 || ROMANCE_PACK.indexOf("__") === 0 || window.__towerRomance) return;
           romanceTried++;
@@ -405,6 +405,51 @@
             }
           } catch (e) { console.warn("save bridge", e); }
         }, 500);
+        // v1.3.2.2 N0 새 게임 이름 입력: 캔버스(love.js)는 한글 조합(IME)을 못 받으므로 HTML <input> 창을 띄운다.
+        //   게임이 name_request.txt 를 쓰면 → 이 창 → 확인 시 name_input.txt (취소 시 name_cancel.txt)를 저장 폴더에 쓴다.
+        function towerNameModal(initial, dir) {
+          var fs = window.__towerFS; if (!fs) return;
+          var bg = document.createElement("div");
+          bg.id = "towerNameModal";
+          bg.style.cssText = "position:fixed;inset:0;z-index:31;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:16px;touch-action:auto";
+          var box = document.createElement("div");
+          box.style.cssText = "width:min(420px,100%);background:#1b1b24;border:1px solid #ffd54d77;border-radius:14px;padding:18px;color:#eee;font-size:15px";
+          var t = document.createElement("div"); t.textContent = "주인공 이름"; t.style.cssText = "font-weight:800;color:#ffd54d;font-size:20px;margin-bottom:6px";
+          var d = document.createElement("div"); d.textContent = "한글·영문·숫자 최대 8글자 · 비우면 ‘회로’"; d.style.cssText = "color:#bbb;margin-bottom:12px;line-height:1.45";
+          var inp = document.createElement("input");
+          inp.type = "text"; inp.maxLength = 8; inp.value = initial || ""; inp.placeholder = "회로"; inp.id = "towerNameInput";
+          inp.autocomplete = "off"; inp.spellcheck = false; inp.setAttribute("autocapitalize", "off"); inp.setAttribute("enterkeyhint", "done");
+          inp.style.cssText = "width:100%;box-sizing:border-box;background:#0e0e14;color:#fff;border:2px solid #ffd54d;border-radius:10px;padding:14px;font-size:22px;text-align:center;user-select:text;-webkit-user-select:text";
+          var row = document.createElement("div"); row.style.cssText = "display:flex;gap:10px;justify-content:flex-end;margin-top:14px";
+          function done(ok) {
+            try { fs.writeFile(dir + (ok ? "/name_input.txt" : "/name_cancel.txt"), ok ? inp.value.trim() : "1"); } catch (e) { console.warn("name bridge", e); }
+            bg.remove(); try { document.getElementById("canvas").focus(); } catch (e) {}
+          }
+          function btn(label, fn, main) {
+            var b = document.createElement("button"); b.textContent = label;
+            b.style.cssText = "font-size:17px;font-weight:700;padding:12px 18px;min-height:48px;border-radius:10px;border:0;" + (main ? "background:#ffd54d;color:#222" : "background:#333;color:#ddd");
+            b.addEventListener("click", fn); row.appendChild(b);
+          }
+          btn("취소", function () { done(false); });
+          btn("확인", function () { done(true); }, true);
+          inp.addEventListener("keydown", function (e) {
+            if (e.isComposing || e.keyCode === 229) return;   // 한글 조합 중 Enter 는 글자 확정용
+            if (e.key === "Enter") { e.preventDefault(); done(true); }
+          });
+          box.appendChild(t); box.appendChild(d); box.appendChild(inp); box.appendChild(row); bg.appendChild(box); document.body.appendChild(bg);
+          ["pointerdown", "pointerup", "touchstart", "touchend", "mousedown", "mouseup", "keydown", "keyup", "keypress", "wheel"].forEach(function (ev) { bg.addEventListener(ev, function (e) { e.stopPropagation(); }); });
+          setTimeout(function () { inp.focus(); inp.select(); }, 60);
+        }
+        setInterval(function () {
+          var fs = window.__towerFS; if (!fs || document.getElementById("towerNameModal")) return;
+          var dir = saveDir(fs);
+          try {
+            if (fs.analyzePath(dir + "/name_request.txt").exists) {
+              var cur = fs.readFile(dir + "/name_request.txt", { encoding: "utf8" }); fs.unlink(dir + "/name_request.txt");
+              towerNameModal(cur === "-" ? "" : cur, dir);
+            }
+          } catch (e) { console.warn("name bridge", e); }
+        }, 200);
         // v0.9.3 개발자 도구 기록 내보내기: 게임이 제목을 'TOWERDL|경로|이름'으로 바꾸면 저장 폴더 파일을 내려받는다
         setInterval(function () {
           var t = document.title || "";
@@ -425,7 +470,7 @@
         updateOrient();
       })();
     </script>
-    <script type="text/javascript" src="game.js?v=5e98d99f"></script>
-    <script async type="text/javascript" src="love.js?v=5e98d99f" onload="applicationLoad(this)"></script>
+    <script type="text/javascript" src="game.js?v=04277b7a"></script>
+    <script async type="text/javascript" src="love.js?v=04277b7a" onload="applicationLoad(this)"></script>
   </body>
 </html>
