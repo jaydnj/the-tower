@@ -21,7 +21,7 @@ Module.expectedDataFileDownloads++;
       throw 'using preloaded data can only be done on a web page or in a web worker';
     }
     var PACKAGE_NAME = 'game.data';
-    var REMOTE_PACKAGE_BASE = 'game.data.4705ab7f5299';
+    var REMOTE_PACKAGE_BASE = 'game.data.01794e387477';
     if (typeof Module['locateFilePackage'] === 'function' && !Module['locateFile']) {
       Module['locateFile'] = Module['locateFilePackage'];
       Module.printErr('warning: you defined Module.locateFilePackage, that has been renamed to Module.locateFile (using your locateFilePackage for now)');
@@ -34,6 +34,9 @@ Module.expectedDataFileDownloads++;
     var PACKAGE_UUID = metadata.package_uuid;
 
     function fetchRemotePackage(packageName, packageSize, callback, errback) {
+      var names=["game.data.01794e38.part1", "game.data.01794e38.part2"];
+      Promise.all(names.map(function(name){return fetch(Module.locateFile ? Module.locateFile(name) : name).then(function(r){if(!r.ok)throw Error("Asset HTTP "+r.status);return r.arrayBuffer()})})).then(function(parts){var total=parts.reduce(function(n,p){return n+p.byteLength},0);if(total!==packageSize)throw Error("Asset size mismatch");var joined=new Uint8Array(total),offset=0;parts.forEach(function(p){joined.set(new Uint8Array(p),offset);offset+=p.byteLength});callback(joined.buffer)}).catch(function(e){if(Module.setStatus)Module.setStatus("Asset loading failed — reload to retry");if(errback)errback(e);console.error(e)});
+      return;
       var xhr = new XMLHttpRequest();
       xhr.open('GET', packageName, true);
       xhr.responseType = 'arraybuffer';
@@ -284,6 +287,6 @@ Module.expectedDataFileDownloads++;
     }
 
   }
-  loadPackage({"package_uuid":"2a0deebb-a6bd-4329-a043-4323a9d0618e","remote_package_size":29706486,"files":[{"filename":"/game.love","crunched":0,"start":0,"end":29706486,"audio":false}]});
+  loadPackage({"package_uuid":"a38e295b-62d9-46a4-8dfc-83fbd2da43aa","remote_package_size":32975799,"files":[{"filename":"/game.love","crunched":0,"start":0,"end":32975799,"audio":false}]});
 
 })();

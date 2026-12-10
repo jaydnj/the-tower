@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="format-detection" content="telephone=no">
-    <title>더 타워 (The Tower) - 프로토타입 v1.3.4</title>
+    <title>더 타워 (The Tower) - 프로토타입 v1.3.5</title>
     <style>
       * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
       html, body {
@@ -44,7 +44,7 @@
     </style>
   </head>
   <body>
-    <div id="buildver">v1.3.4 · 8fbdcaee</div>
+    <div id="buildver">v1.3.5 · 76b8dddb</div>
     <script>/* v0.8: 빌드 번호가 HUD(신분·알림)를 가리지 않게 4초 뒤 숨김 */
       setTimeout(function () { var b = document.getElementById("buildver"); if (b) { b.style.transition = "opacity .6s"; b.style.opacity = "0"; } }, 4000);</script>
     <div id="start"><div id="startMsg">불러오는 중…</div><div id="startBar"><i></i></div><p id="startSub">처음 한 번만 오래 걸려요</p></div>
@@ -57,7 +57,7 @@
     <script>
 
       (function () {
-        var BUILD = "8fbdcaee";
+        var BUILD = "76b8dddb";
         window.TOWER_BUILD = BUILD;
         var qs = new URLSearchParams(location.search);
         if (qs.get("v") === BUILD) return;
@@ -255,7 +255,7 @@
         window.Module = {
           locateFile: function (path) {
             if (!path) return path;
-            return path.indexOf("?") >= 0 ? path : (path + "?v=8fbdcaee");
+            return path.indexOf("?") >= 0 ? path : (path + "?v=76b8dddb");
           },
           arguments: args,
           INITIAL_MEMORY: 268435456,
@@ -337,7 +337,7 @@
           }).catch(function (e) { console.warn("outfits pack failed", e); setTimeout(loadOutfitsPack, 8000); });
         }
         // v1.3.2 상류층 시간대 배경 팩: 같은 방식으로 /tower-zones.zip (src/assetpack.lua가 마운트)
-        var ZONES_PACK = "zones.131788d7.pack", zonesTried = 0;
+        var ZONES_PACK = "zones.18c1e8d5.pack", zonesTried = 0;
         function loadZonesPack() {
           if (zonesTried > 2 || ZONES_PACK.indexOf("__") === 0 || window.__towerZones) return;
           zonesTried++;
@@ -474,7 +474,7 @@
         updateOrient();
       })();
     </script>
-    <script type="text/javascript" src="game.js?v=8fbdcaee"></script>
-    <script async type="text/javascript" src="love.js?v=8fbdcaee" onload="applicationLoad(this)"></script>
+    <script type="text/javascript" src="game.js?v=76b8dddb"></script>
+    <script async type="text/javascript" src="love.js?v=76b8dddb" onload="applicationLoad(this)"></script>
   </body>
 </html>
