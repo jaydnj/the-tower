@@ -34,9 +34,6 @@ Module.expectedDataFileDownloads++;
     var PACKAGE_UUID = metadata.package_uuid;
 
     function fetchRemotePackage(packageName, packageSize, callback, errback) {
-      var names=["game.data.01794e38.part1", "game.data.01794e38.part2"];
-      Promise.all(names.map(function(name){return fetch(Module.locateFile ? Module.locateFile(name) : name).then(function(r){if(!r.ok)throw Error("Asset HTTP "+r.status);return r.arrayBuffer()})})).then(function(parts){var total=parts.reduce(function(n,p){return n+p.byteLength},0);if(total!==packageSize)throw Error("Asset size mismatch");var joined=new Uint8Array(total),offset=0;parts.forEach(function(p){joined.set(new Uint8Array(p),offset);offset+=p.byteLength});callback(joined.buffer)}).catch(function(e){if(Module.setStatus)Module.setStatus("Asset loading failed — reload to retry");if(errback)errback(e);console.error(e)});
-      return;
       var xhr = new XMLHttpRequest();
       xhr.open('GET', packageName, true);
       xhr.responseType = 'arraybuffer';
@@ -287,6 +284,6 @@ Module.expectedDataFileDownloads++;
     }
 
   }
-  loadPackage({"package_uuid":"a38e295b-62d9-46a4-8dfc-83fbd2da43aa","remote_package_size":32975799,"files":[{"filename":"/game.love","crunched":0,"start":0,"end":32975799,"audio":false}]});
+  loadPackage({"package_uuid":"2363e6a6-ef7f-4578-bc9d-addae5fd8762","remote_package_size":32975799,"files":[{"filename":"/game.love","crunched":0,"start":0,"end":32975799,"audio":false}]});
 
 })();
