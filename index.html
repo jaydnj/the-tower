@@ -44,7 +44,7 @@
     </style>
   </head>
   <body>
-    <div id="buildver">v1.11.0 · 56447fbd</div>
+    <div id="buildver">v1.11.1 · adf9a91e</div>
     <script>/* v0.8: 빌드 번호가 HUD(신분·알림)를 가리지 않게 4초 뒤 숨김 */
       setTimeout(function () { var b = document.getElementById("buildver"); if (b) { b.style.transition = "opacity .6s"; b.style.opacity = "0"; } }, 4000);</script>
     <div id="start"><div id="startMsg">불러오는 중…</div><div id="startBar"><i></i></div><p id="startSub">처음 한 번만 오래 걸려요</p></div>
@@ -57,7 +57,7 @@
     <script>
 
       (function () {
-        var BUILD = "56447fbd";
+        var BUILD = "adf9a91e";
         window.TOWER_BUILD = BUILD;
         var qs = new URLSearchParams(location.search);
         if (qs.get("v") === BUILD) return;
@@ -255,7 +255,7 @@
         window.Module = {
           locateFile: function (path) {
             if (!path) return path;
-            return path.indexOf("?") >= 0 ? path : (path + "?v=56447fbd");
+            return path.indexOf("?") >= 0 ? path : (path + "?v=adf9a91e");
           },
           arguments: args,
           INITIAL_MEMORY: 268435456,
@@ -468,13 +468,56 @@
             window.__towerLastDownload = { name: parts[2], bytes: data.length };
           } catch (e) { console.warn("download failed", e); }
         }, 400);
+        // v1.11.1 로딩 멈춤 감시: 준비가 끝나지 않으면 원인 안내 + 다시 시도 / 캐시 비우고 다시 시도
+        (function () {
+          var started = Date.now(), lastChange = Date.now(), lastStatus = null, shown = false, readyAt = 0;
+          function isReady() { var st = document.getElementById("start"); return st && st.classList.contains("ready"); }
+          function clearCaches(done) {
+            var left = 2, fin = function () { if (--left <= 0) done(); };
+            try { var r = indexedDB.deleteDatabase("EM_PRELOAD_CACHE"); r.onsuccess = r.onerror = r.onblocked = fin; } catch (e) { fin(); }
+            try { if (window.caches && caches.keys) caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }).then(fin, fin); else fin(); } catch (e) { fin(); }
+          }
+          function reload(bust) {
+            var u = new URL(location.href); u.searchParams.set("v", window.TOWER_BUILD || ""); u.searchParams.set("_r", Date.now());
+            if (bust) u.searchParams.set("_b", "1");
+            location.replace(u.toString());
+          }
+          window.__towerLoadFailed = function (why) { show(why); };
+          function show(why) {
+            if (shown || isReady()) return; shown = true;
+            var box = document.createElement("div");
+            box.id = "towerLoadHelp";
+            box.style.cssText = "position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;width:min(420px,92vw);background:#1b1b24;border:1px solid #ffd54d88;border-radius:14px;padding:14px 16px;color:#eee;font:14px/1.45 sans-serif;text-align:center";
+            var msg = document.createElement("div");
+            msg.textContent = "로딩이 평소보다 오래 걸리고 있어요." + (why ? " (" + String(why).slice(0, 80) + ")" : "");
+            box.appendChild(msg);
+            var sub = document.createElement("div"); sub.style.cssText = "color:#aaa;font-size:12px;margin-top:4px";
+            sub.textContent = "저장된 게임은 지워지지 않아요. 계속 멈추면 '캐시 비우고 다시 시도'를 눌러 주세요.";
+            box.appendChild(sub);
+            var row = document.createElement("div"); row.style.cssText = "display:flex;gap:8px;justify-content:center;margin-top:10px";
+            function b(label, fn, main) { var x = document.createElement("button"); x.textContent = label; x.style.cssText = "font-size:15px;font-weight:700;padding:10px 14px;border-radius:10px;border:0;" + (main ? "background:#ffd54d;color:#222" : "background:#333;color:#ddd"); x.addEventListener("click", fn); row.appendChild(x); }
+            b("다시 시도", function () { reload(false); }, true);
+            b("캐시 비우고 다시 시도", function () { clearCaches(function () { reload(true); }); }, false);
+            box.appendChild(row); document.body.appendChild(box);
+          }
+          setInterval(function () {
+            if (isReady()) { readyAt = readyAt || Date.now(); var h = document.getElementById("towerLoadHelp"); if (h) h.remove(); return; }
+            var st = window.__TOWER_STATUS;
+            if (st !== lastStatus) { lastStatus = st; lastChange = Date.now(); }
+            var downloading = /Downloading data/.test(st || "");
+            var idle = Date.now() - lastChange, total = Date.now() - started;
+            if (window.__towerLoadError) return show(window.__towerLoadError);
+            // 다운로드 중이 아닌데 25초 동안 상태가 그대로거나, 전체 90초가 지나도 준비되지 않으면 안내
+            if ((!downloading && idle > 25000) || total > 90000) show("");
+          }, 1000);
+        })();
         Module.setStatus("불러오는 중…");
         window.onerror = function () { Module.setStatus("오류가 났습니다. 콘솔을 확인하세요."); };
         window.applicationLoad = function () { fitCanvas(); Love(Module); glReady = true; updateOrient(); };
         updateOrient();
       })();
     </script>
-    <script type="text/javascript" src="game.js?v=56447fbd"></script>
-    <script async type="text/javascript" src="love.js?v=56447fbd" onload="applicationLoad(this)"></script>
+    <script type="text/javascript" src="game.js?v=adf9a91e"></script>
+    <script async type="text/javascript" src="love.js?v=adf9a91e" onload="applicationLoad(this)"></script>
   </body>
 </html>
