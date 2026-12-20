@@ -1,8 +1,12 @@
 {
   "bytes": 44839500,
-  "sha256": "308ace2c150c830a206159f93fde3e63198a9472d015042cc6938924d5ef46c3",
+  "sha256": "20b0187c5189cc6a6687e199de60b7c53619e7a8d5c24b27268cb214bd0119d9",
   "file": "game.data.308ace2c150c",
   "parts": [
     "game.data.308ace2c150c"
-  ]
+  ],
+  "version": "v1.11.13",
+  "data": "game.data.20b0187c5189",
+  "size": 71060625,
+  "package_uuid": "4ab22ab8-3632-4832-b09c-cec0baec13bf"
 }
