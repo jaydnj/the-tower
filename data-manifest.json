@@ -1,12 +1,12 @@
 {
- "bytes": 74810856,
- "sha256": "bfb01efcc766eb8163664a0ce0bf0307559d677c9c86eef689cf97b2fc6e9dbd",
- "file": "game.data.bfb01efcc766",
+ "bytes": 74811513,
+ "sha256": "afb4bde8913fd93c94af80525effbcb1bf53e0fbf4e49296a1a0ccd8b9fbfb33",
+ "file": "game.data.afb4bde8913f",
  "parts": [
-  "game.data.bfb01efcc766"
+  "game.data.afb4bde8913f"
  ],
- "version": "v1.11.19",
- "data": "game.data.bfb01efcc766",
- "size": 74810856,
- "package_uuid": "0edd58a2-7236-45ae-b030-35ae685780ab"
+ "version": "v1.11.20",
+ "data": "game.data.afb4bde8913f",
+ "size": 74811513,
+ "package_uuid": "815b0745-7f7b-4c2d-aa98-edb1e39cb4a0"
 }
