@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="format-detection" content="telephone=no">
-    <title>더 타워 (The Tower) - 프로토타입 v1.14.5</title>
+    <title>더 타워 (The Tower) - 프로토타입 v1.14.6</title>
     <style>
       * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
       html, body {
@@ -44,7 +44,7 @@
     </style>
   </head>
   <body>
-    <div id="buildver">v1.14.5 · d90015e2</div>
+    <div id="buildver">v1.14.6 · f3b42514</div>
     <script>/* v0.8: 빌드 번호가 HUD(신분·알림)를 가리지 않게 4초 뒤 숨김 */
       setTimeout(function () { var b = document.getElementById("buildver"); if (b) { b.style.transition = "opacity .6s"; b.style.opacity = "0"; } }, 4000);</script>
     <div id="start"><div id="startMsg">불러오는 중…</div><div id="startBar"><i></i></div><p id="startSub">처음 한 번만 오래 걸려요</p></div>
@@ -57,7 +57,7 @@
     <script>
 
       (function () {
-        var BUILD = "d90015e2";
+        var BUILD = "f3b42514";
         window.TOWER_BUILD = BUILD;
         var qs = new URLSearchParams(location.search);
         if (qs.get("v") === BUILD) return;
@@ -127,6 +127,14 @@
             window.dispatchEvent(new Event("resize"));
             updateOrient();
             return;
+          }
+          if (glReady && window.__TOWER_STATUS === "ready" && canvas.width > 0 && canvas.height > 0) {
+            var arC = canvas.width / canvas.height, arS = sw / sh;
+            if (Math.abs(arC - arS) / arS > 0.15) {
+              canvas.style.width = sw + "px";
+              canvas.style.height = sh + "px";
+              window.dispatchEvent(new Event("resize"));
+            }
           }
           var scale = Math.min(sw / canvas.width, sh / canvas.height);
           canvas.style.width = (canvas.width * scale) + "px";
@@ -213,7 +221,7 @@
           cv.addEventListener("wheel", function (e) { if(!e.ctrlKey && !e.metaKey) e.preventDefault(); }, { passive: false });
         })();
         window.addEventListener("resize", updateOrient);
-        window.addEventListener("orientationchange", function () { setTimeout(updateOrient, 120); });
+        window.addEventListener("orientationchange", function () { lastSW = 0; lastSH = 0; updateOrient(); setTimeout(updateOrient, 120); setTimeout(updateOrient, 350); });
         window.addEventListener("load", function () { window.focus(); updateOrient(); });
         window.addEventListener("pointerdown", unlockAudio, { passive: true });
 
@@ -256,7 +264,7 @@
         window.Module = {
           locateFile: function (path) {
             if (!path) return path;
-            return path.indexOf("?") >= 0 ? path : (path + "?v=d90015e2");
+            return path.indexOf("?") >= 0 ? path : (path + "?v=f3b42514");
           },
           arguments: args,
           INITIAL_MEMORY: 268435456,
@@ -518,7 +526,7 @@
         updateOrient();
       })();
     </script>
-    <script type="text/javascript" src="game.js?v=v1.14.5-d90015e2c4b7"></script>
-    <script async type="text/javascript" src="love.js?v=d90015e2" onload="applicationLoad(this)"></script>
+    <script type="text/javascript" src="game.js?v=v1.14.6-f3b425142e4c"></script>
+    <script async type="text/javascript" src="love.js?v=f3b42514" onload="applicationLoad(this)"></script>
   </body>
 </html>
