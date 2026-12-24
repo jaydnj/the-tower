@@ -21,7 +21,7 @@ Module.expectedDataFileDownloads++;
       throw 'using preloaded data can only be done on a web page or in a web worker';
     }
     var PACKAGE_NAME = 'game.data';
-    var REMOTE_PACKAGE_BASE = 'game.data.777e429a5987';
+    var REMOTE_PACKAGE_BASE = 'game.data.284c2f3ed025';
     if (typeof Module['locateFilePackage'] === 'function' && !Module['locateFile']) {
       Module['locateFile'] = Module['locateFilePackage'];
       Module.printErr('warning: you defined Module.locateFilePackage, that has been renamed to Module.locateFile (using your locateFilePackage for now)');
@@ -325,6 +325,6 @@ Module.expectedDataFileDownloads++;
     }
 
   }
-  loadPackage({"package_uuid":"27394ac1-883b-4e82-b959-f6cc415ccd22","remote_package_size":55508430,"files":[{"filename":"/game.love","crunched":0,"start":0,"end":55508430,"audio":false}]});
+  loadPackage({"package_uuid":"57ac40e8-eea7-481b-b68a-a1f059e98050","remote_package_size":55508617,"files":[{"filename":"/game.love","crunched":0,"start":0,"end":55508617,"audio":false}]});
 
 })();
