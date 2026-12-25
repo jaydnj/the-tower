@@ -21,7 +21,7 @@ Module.expectedDataFileDownloads++;
       throw 'using preloaded data can only be done on a web page or in a web worker';
     }
     var PACKAGE_NAME = 'game.data';
-    var REMOTE_PACKAGE_BASE = 'game.data.dea42aa0e29c';
+    var REMOTE_PACKAGE_BASE = 'game.data.17560c81b604';
     if (typeof Module['locateFilePackage'] === 'function' && !Module['locateFile']) {
       Module['locateFile'] = Module['locateFilePackage'];
       Module.printErr('warning: you defined Module.locateFilePackage, that has been renamed to Module.locateFile (using your locateFilePackage for now)');
@@ -67,19 +67,15 @@ Module.expectedDataFileDownloads++;
           if (Module['setStatus']) Module['setStatus']('Downloading data...');
         }
       };
-      xhr.timeout = 120000;
-      var failed = function(why) {
-        if (xhr.failedOnce) return; xhr.failedOnce = true;
-        if (errback) errback(new Error(why + ": " + packageName)); else throw new Error(why + ": " + packageName);
-      };
-      xhr.onerror = function(event) { failed("NetworkError"); };
-      xhr.ontimeout = function(event) { failed("Timeout"); };
+      xhr.onerror = function(event) {
+        throw new Error("NetworkError for: " + packageName);
+      }
       xhr.onload = function(event) {
         if (xhr.status == 200 || xhr.status == 304 || xhr.status == 206 || (xhr.status == 0 && xhr.response)) { // file URLs can return 0
           var packageData = xhr.response;
           callback(packageData);
         } else {
-          failed("HTTP " + xhr.status);
+          throw new Error(xhr.statusText + " : " + xhr.responseURL);
         }
       };
       xhr.send(null);
@@ -87,7 +83,6 @@ Module.expectedDataFileDownloads++;
 
     function handleError(error) {
       console.error('package error:', error);
-      try { window.__towerLoadError = String(error && error.message || error); if (window.__towerLoadFailed) window.__towerLoadFailed(window.__towerLoadError); } catch (e) {}
     };
 
     function runWithFS() {
@@ -166,14 +161,6 @@ Module.expectedDataFileDownloads++;
       openRequest.onerror = function(error) {
         errback(error);
       };
-      openRequest.onblocked = function(event) {
-        errback(new Error("IndexedDB open blocked"));
-      };
-      setTimeout(function() { if (!openDone) { openDone = true; errback(new Error("IndexedDB open timeout")); } }, 8000);
-      var openDone = false;
-      var okCb = callback, errCb = errback;
-      callback = function(db) { if (openDone) { try { db.close(); } catch (e) {} return; } openDone = true; okCb(db); };
-      errback = function(e) { if (openDone) return; openDone = true; errCb(e); };
     };
 
     /* Check if there's a cached package, and if so whether it's the latest available */
@@ -230,14 +217,7 @@ Module.expectedDataFileDownloads++;
       };
     };
 
-    var processed = false;
     function processPackageData(arrayBuffer) {
-      if (processed) return;
-      processed = true;
-      try { processPackageDataInner(arrayBuffer); }
-      catch (e) { console.error('processPackageData failed', e); try { if (window.__towerLoadFailed) window.__towerLoadFailed('데이터 처리 오류: ' + (e && e.message || e)); } catch (e2) {} }
-    }
-    function processPackageDataInner(arrayBuffer) {
       Module.finishedDataFileDownloads++;
       assert(arrayBuffer, 'Loading data file failed.');
       assert(arrayBuffer instanceof ArrayBuffer, 'bad input to processPackageData');
@@ -262,14 +242,10 @@ Module.expectedDataFileDownloads++;
 
       if (!Module.preloadResults) Module.preloadResults = {};
 
-      var fallbackTries = 0;
       function preloadFallback(error) {
         console.error(error);
         console.error('falling back to default preload behavior');
-        fallbackTries++;
-        if (fallbackTries > 2) { handleError(error); return; }
-        fetchRemotePackage(REMOTE_PACKAGE_NAME + (REMOTE_PACKAGE_NAME.indexOf('?') >= 0 ? '&' : '?') + 'r=' + Date.now(), REMOTE_PACKAGE_SIZE, processPackageData,
-          function(e2) { if (fallbackTries > 1) handleError(e2); else preloadFallback(e2); });
+        fetchRemotePackage(REMOTE_PACKAGE_NAME, REMOTE_PACKAGE_SIZE, processPackageData, handleError);
       };
 
       openDatabase(
@@ -279,33 +255,16 @@ Module.expectedDataFileDownloads++;
               Module.preloadResults[PACKAGE_NAME] = {fromCache: useCached};
               if (useCached) {
                 console.info('loading ' + PACKAGE_NAME + ' from cache');
-                var cacheReadDone = false;
-                setTimeout(function() { if (!cacheReadDone) { cacheReadDone = true; preloadFallback(new Error("IndexedDB cache read timeout")); } }, 15000);
-                fetchCachedPackage(db, PACKAGE_PATH + PACKAGE_NAME, function(result) {
-                  if (cacheReadDone) return;
-                  cacheReadDone = true;
-                  var len = result && (result.byteLength !== undefined ? result.byteLength : result.length);
-                  if (!result || (REMOTE_PACKAGE_SIZE && len !== REMOTE_PACKAGE_SIZE)) {
-                    console.warn("cached game.data missing or wrong size (" + len + "), refetching");
-                    fetchRemotePackage(REMOTE_PACKAGE_NAME, REMOTE_PACKAGE_SIZE, processPackageData, preloadFallback);
-                    return;
-                  }
-                  processPackageData(result);
-                }, function(e) { if (cacheReadDone) return; cacheReadDone = true; preloadFallback(e); });
+                fetchCachedPackage(db, PACKAGE_PATH + PACKAGE_NAME, processPackageData, preloadFallback);
               } else {
                 console.info('loading ' + PACKAGE_NAME + ' from remote');
                 fetchRemotePackage(REMOTE_PACKAGE_NAME, REMOTE_PACKAGE_SIZE,
                   function(packageData) {
-                    var continued = false;
-                    var go = function() { if (continued) return; continued = true; processPackageData(packageData); };
-                    setTimeout(function() { if (!continued) { console.warn("IndexedDB cache write timeout; continuing without cache"); go(); } }, 10000);
-                    try {
-                      cacheRemotePackage(db, PACKAGE_PATH + PACKAGE_NAME, packageData, {uuid:PACKAGE_UUID}, go,
-                        function(error) {
-                          console.error(error);
-                          go();
-                        });
-                    } catch (e) { console.error(e); go(); }
+                    cacheRemotePackage(db, PACKAGE_PATH + PACKAGE_NAME, packageData, {uuid:PACKAGE_UUID}, processPackageData,
+                      function(error) {
+                        console.error(error);
+                        processPackageData(packageData);
+                      });
                   }
                   , preloadFallback);
               }
@@ -325,6 +284,6 @@ Module.expectedDataFileDownloads++;
     }
 
   }
-  loadPackage({"package_uuid":"93d7cebf-5982-47fb-9d06-396b8baef93c","remote_package_size":89830357,"files":[{"filename":"/game.love","crunched":0,"start":0,"end":89830357,"audio":false}]});
+  loadPackage({"package_uuid":"9230f5af-6e8f-4cec-8afd-94438bddea73","remote_package_size":90848291,"files":[{"filename":"/game.love","crunched":0,"start":0,"end":90848291,"audio":false}]});
 
 })();
