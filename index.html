@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="format-detection" content="telephone=no">
-    <title>더 타워 (The Tower) - 프로토타입 v1.14.14</title>
+    <title>더 타워 (The Tower) - 프로토타입 v1.14.15</title>
     <style>
       * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
       html, body {
@@ -44,7 +44,7 @@
     </style>
   </head>
   <body>
-    <div id="buildver">v1.14.14 · e5bfcd0d</div>
+    <div id="buildver">v1.14.15 · d965708f</div>
     <script>/* v0.8: 빌드 번호가 HUD(신분·알림)를 가리지 않게 4초 뒤 숨김 */
       setTimeout(function () { var b = document.getElementById("buildver"); if (b) { b.style.transition = "opacity .6s"; b.style.opacity = "0"; } }, 4000);</script>
     <div id="start"><div id="startMsg">불러오는 중…</div><div id="startBar"><i></i></div><p id="startSub">처음 한 번만 오래 걸려요</p></div>
@@ -57,7 +57,7 @@
     <script>
 
       (function () {
-        var BUILD = "e5bfcd0d";
+        var BUILD = "d965708f";
         window.TOWER_BUILD = BUILD;
         var qs = new URLSearchParams(location.search);
         if (qs.get("v") === BUILD) return;
@@ -281,15 +281,43 @@
         window.Module = {
           locateFile: function (path) {
             if (!path) return path;
-            return path.indexOf("?") >= 0 ? path : (path + "?v=e5bfcd0d");
+            return path.indexOf("?") >= 0 ? path : (path + "?v=d965708f");
           },
           arguments: args,
           INITIAL_MEMORY: 268435456,
           printErr: console.error.bind(console),
           canvas: (function () {
             var canvas = document.getElementById("canvas");
+            // v1.14.15 검은 화면 대응: 컨텍스트를 잃으면 안내 후 자동 새로고침. 짧은 시간 안에 반복되면 버튼만 보여 무한 새로고침을 막는다.
             canvas.addEventListener("webglcontextlost", function (e) {
-              alert("WebGL 컨텍스트를 잃었습니다. 페이지를 새로고침하세요."); e.preventDefault();
+              e.preventDefault();
+              var now = Date.now(), recent = false;
+              try {
+                var prev = parseInt(sessionStorage.getItem("towerGlLost") || "0", 10) || 0;
+                var cnt = parseInt(sessionStorage.getItem("towerGlLostCount") || "0", 10) || 0;
+                recent = prev > 0 && (now - prev) < 60000;
+                cnt = recent ? cnt + 1 : 1;
+                sessionStorage.setItem("towerGlLost", String(now));
+                sessionStorage.setItem("towerGlLostCount", String(cnt));
+                if (cnt >= 2) recent = true;
+              } catch (x) {}
+              if (document.getElementById("towerGlLostNotice")) return;
+              var d = document.createElement("div");
+              d.id = "towerGlLostNotice";
+              d.style.cssText = "position:fixed;inset:0;z-index:40;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;flex-direction:column;font:16px sans-serif;text-align:center;padding:20px";
+              d.innerHTML = "<p>" + (recent ? "화면을 불러오지 못했습니다. 아래 버튼으로 다시 불러와 주세요." : "화면을 다시 불러옵니다…") + "</p><button style='font-size:16px;padding:10px 18px'>다시 불러오기</button>";
+              d.querySelector("button").onclick = function () { location.reload(); };
+              document.body.appendChild(d);
+              if (!recent) setTimeout(function () { location.reload(); }, 800);
+            }, false);
+            canvas.addEventListener("webglcontextrestored", function () {
+              var recent = false;
+              try {
+                var prev = parseInt(sessionStorage.getItem("towerGlLost") || "0", 10) || 0;
+                var cnt = parseInt(sessionStorage.getItem("towerGlLostCount") || "0", 10) || 0;
+                recent = cnt >= 2 && prev > 0 && (Date.now() - prev) < 60000;
+              } catch (x) {}
+              if (!recent) location.reload();
             }, false);
             return canvas;
           })(),
@@ -304,7 +332,7 @@
               document.getElementById("loadingCanvas").style.display = "none";
               document.getElementById("canvas").style.visibility = "visible";
               fitCanvas();
-              loadCutinPack(); setTimeout(loadRomancePack, 1500); setTimeout(loadOutfitsPack, 2500); setTimeout(loadZonesPack, 3500);
+              loadCutinPack(); setTimeout(function () { loadCutinSplitPacks(0); }, 700); setTimeout(loadRomancePack, 1500); setTimeout(loadOutfitsPack, 2500); setTimeout(loadZonesPack, 3500);
               if (window.__towerStartReady) window.__towerStartReady();
               if (window.__towerMeasureFps) window.__towerMeasureFps();
             }
@@ -318,7 +346,7 @@
         };
         // v1.0.4 컷인 원본 지연 받기: game.data를 25MB 아래로 줄이려고 컷인 원본(약 20MB)은 게임이 뜬 뒤 따로 받는다.
         // 메모리 파일 /tower-cutins.zip 으로 쓰면 게임(src/assetpack.lua)이 마운트한다. IndexedDB(저장)에는 쓰지 않는다.
-        var CUTIN_PACK = "cutins.e9ae7360.pack", cutinTried = 0;
+        var CUTIN_PACK = "cutins.4681dcf3.pack", cutinTried = 0;
         function loadCutinPack() {
           if (cutinTried > 2 || CUTIN_PACK.indexOf("__") === 0 || window.__towerCutins) return;
           cutinTried++;
@@ -332,8 +360,29 @@
             })();
           }).catch(function (e) { console.warn("cutins pack failed", e); setTimeout(loadCutinPack, 8000); });
         }
+        // v1.14.15 컷인 팩 분할: 묶음 2..n 을 첫 묶음과 같은 방식으로 차례로 받아 /tower-cutins-N.zip 으로 쓴다 (src/assetpack.lua 가 추가 마운트)
+        var CUTIN_SPLIT_PACKS = ["cutins2.091d5e3c.pack", "cutins3.48c92a92.pack"];
+        function loadCutinSplitPacks(k) {
+          k = k || 0;
+          if (k >= CUTIN_SPLIT_PACKS.length) return;
+          var name = CUTIN_SPLIT_PACKS[k], idx = k + 2, tries = 0;
+          (function attempt() {
+            if (tries > 2 || window["__towerCutins" + idx]) { loadCutinSplitPacks(k + 1); return; }
+            tries++;
+            fetch(Module.locateFile ? Module.locateFile(name) : name).then(function (r) {
+              if (!r.ok) throw Error("cutins" + idx + " HTTP " + r.status); return r.arrayBuffer();
+            }).then(function (buf) {
+              (function put() {
+                var fs = window.__towerFS; if (!fs) { setTimeout(put, 500); return; }
+                fs.writeFile("/tower-cutins-" + idx + ".zip", new Uint8Array(buf));
+                window["__towerCutins" + idx] = buf.byteLength; console.log("[tower] cutins split pack " + idx, buf.byteLength);
+                loadCutinSplitPacks(k + 1);
+              })();
+            }).catch(function (e) { console.warn("cutins split pack failed", idx, e); setTimeout(attempt, 8000); });
+          })();
+        }
         // v1.2.0 로맨스 표정·컷인 팩: 같은 방식으로 /tower-romance.zip (src/assetpack.lua가 마운트)
-        var ROMANCE_PACK = "romance.e6d243e1.pack", romanceTried = 0;
+        var ROMANCE_PACK = "romance.d96edce1.pack", romanceTried = 0;
         function loadRomancePack() {
           if (romanceTried > 2 || ROMANCE_PACK.indexOf("__") === 0 || window.__towerRomance) return;
           romanceTried++;
@@ -553,7 +602,7 @@
         updateOrient();
       })();
     </script>
-    <script type="text/javascript" src="game.js?v=v1.14.14-e5bfcd0d2097"></script>
-    <script async type="text/javascript" src="love.js?v=e5bfcd0d" onload="applicationLoad(this)"></script>
+    <script type="text/javascript" src="game.js?v=v1.14.15-d965708f0de1"></script>
+    <script async type="text/javascript" src="love.js?v=d965708f" onload="applicationLoad(this)"></script>
   </body>
 </html>
