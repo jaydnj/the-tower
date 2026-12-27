@@ -445,7 +445,7 @@
         }
         // v1.0.4 저장 내보내기 · 가져오기 창 (게임이 저장 폴더에 export.txt / import_request.txt를 쓰면 띄운다)
         function saveDir(fs) {
-          var c = ["/home/web_user/love/the-tower", "/home/web_user/.local/share/love/the-tower"];
+          var c = ["/home/web_user/love/the-tower-rnd-battle", "/home/web_user/.local/share/love/the-tower-rnd-battle", "/home/web_user/love/the-tower", "/home/web_user/.local/share/love/the-tower"];   // rnd/battle 는 conf.lua identity 가 달라 저장 폴더도 다름
           for (var i = 0; i < c.length; i++) { try { if (fs.analyzePath(c[i]).exists) return c[i]; } catch (e) {} }
           return c[0];
         }
