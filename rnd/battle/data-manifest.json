@@ -1,0 +1,12 @@
+{
+ "bytes": 100605257,
+ "sha256": "71caa8c108743e2c85e3056e572b3c5206468fc2eb2cf45e09dbb67b5ac5d9b4",
+ "file": "game.data.71caa8c10874",
+ "parts": [
+  "game.data.71caa8c10874"
+ ],
+ "version": "battle-0.1",
+ "data": "game.data.71caa8c10874",
+ "size": 100605257,
+ "package_uuid": "9061cd7b-14b7-4b8f-bc05-5cde6710fcb8"
+}
