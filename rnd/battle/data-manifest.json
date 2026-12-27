@@ -1,12 +1,12 @@
 {
- "bytes": 100605257,
- "sha256": "71caa8c108743e2c85e3056e572b3c5206468fc2eb2cf45e09dbb67b5ac5d9b4",
- "file": "game.data.71caa8c10874",
+ "bytes": 100614276,
+ "sha256": "f3061ac2575536ae7a75d8e48ab814cedf08935e4ae2de70857852b9207f0e24",
+ "file": "game.data.f3061ac25755",
  "parts": [
-  "game.data.71caa8c10874"
+  "game.data.f3061ac25755"
  ],
- "version": "battle-0.1",
- "data": "game.data.71caa8c10874",
- "size": 100605257,
- "package_uuid": "9061cd7b-14b7-4b8f-bc05-5cde6710fcb8"
+ "version": "battle-0.2",
+ "data": "game.data.f3061ac25755",
+ "size": 100614276,
+ "package_uuid": "b0167920-27a3-4208-aeec-e7bc4801a20a"
 }
