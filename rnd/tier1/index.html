@@ -44,7 +44,7 @@
     </style>
   </head>
   <body>
-    <div id="buildver">v1.14.15 · ea95363c</div>
+    <div id="buildver">v1.14.15 · 17c89af0</div>
     <script>/* v0.8: 빌드 번호가 HUD(신분·알림)를 가리지 않게 4초 뒤 숨김 */
       setTimeout(function () { var b = document.getElementById("buildver"); if (b) { b.style.transition = "opacity .6s"; b.style.opacity = "0"; } }, 4000);</script>
     <div id="start"><div id="startMsg">불러오는 중…</div><div id="startBar"><i></i></div><p id="startSub">처음 한 번만 오래 걸려요</p></div>
@@ -57,7 +57,7 @@
     <script>
 
       (function () {
-        var BUILD = "ea95363c";
+        var BUILD = "17c89af0";
         window.TOWER_BUILD = BUILD;
         var qs = new URLSearchParams(location.search);
         if (qs.get("v") === BUILD) return;
@@ -285,7 +285,7 @@
         window.Module = {
           locateFile: function (path) {
             if (!path) return path;
-            return path.indexOf("?") >= 0 ? path : (path + "?v=ea95363c");
+            return path.indexOf("?") >= 0 ? path : (path + "?v=17c89af0");
           },
           arguments: args,
           INITIAL_MEMORY: 268435456,
@@ -621,7 +621,7 @@
         updateOrient();
       })();
     </script>
-    <script type="text/javascript" src="game.js?v=v1.14.15-ea95363cbf33"></script>
-    <script async type="text/javascript" src="love.js?v=ea95363c" onload="applicationLoad(this)"></script>
+    <script type="text/javascript" src="game.js?v=v1.14.15-17c89af0f722"></script>
+    <script async type="text/javascript" src="love.js?v=17c89af0" onload="applicationLoad(this)"></script>
   </body>
 </html>
