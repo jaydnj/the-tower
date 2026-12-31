@@ -44,7 +44,7 @@
     </style>
   </head>
   <body>
-    <div id="buildver">v1.14.15 · e0981bcc</div>
+    <div id="buildver">v1.14.15 · 1745cc7f</div>
     <script>/* v0.8: 빌드 번호가 HUD(신분·알림)를 가리지 않게 4초 뒤 숨김 */
       setTimeout(function () { var b = document.getElementById("buildver"); if (b) { b.style.transition = "opacity .6s"; b.style.opacity = "0"; } }, 4000);</script>
     <div id="start"><div id="startMsg">불러오는 중…</div><div id="startBar"><i></i></div><p id="startSub">처음 한 번만 오래 걸려요</p></div>
@@ -57,7 +57,7 @@
     <script>
 
       (function () {
-        var BUILD = "e0981bcc";
+        var BUILD = "1745cc7f";
         window.TOWER_BUILD = BUILD;
         var qs = new URLSearchParams(location.search);
         if (qs.get("v") === BUILD) return;
@@ -285,7 +285,7 @@
         window.Module = {
           locateFile: function (path) {
             if (!path) return path;
-            return path.indexOf("?") >= 0 ? path : (path + "?v=e0981bcc");
+            return path.indexOf("?") >= 0 ? path : (path + "?v=1745cc7f");
           },
           arguments: args,
           INITIAL_MEMORY: 268435456,
@@ -479,6 +479,23 @@
           });
         })(0);
         // b13 scene art pack end
+        // b14 card art pack begin
+        var CARDART_PACK = "cardart.d9e63dd1.pack";
+        (function loadCardartPack(tries) {
+          fetch(Module.locateFile ? Module.locateFile(CARDART_PACK) : CARDART_PACK).then(function (r) {
+            if (!r.ok) throw Error("cardart HTTP " + r.status); return r.arrayBuffer();
+          }).then(function (buf) {
+            (function put() {
+              var fs = window.__towerFS; if (!fs) { setTimeout(put, 500); return; }
+              fs.writeFile("/tower-cardart.zip", new Uint8Array(buf));
+              window.__towerCardart = buf.byteLength; console.log("[tower] cardart pack", buf.byteLength);
+            })();
+          }).catch(function (e) {
+            console.warn("cardart pack failed", e);
+            if (tries < 2) setTimeout(function () { loadCardartPack(tries + 1); }, 8000);
+          });
+        })(0);
+        // b14 card art pack end
         // v1.0.4 저장 내보내기 · 가져오기 창 (게임이 저장 폴더에 export.txt / import_request.txt를 쓰면 띄운다)
         function saveDir(fs) {
           var c = ["/home/web_user/love/the-tower-rnd-tier1", "/home/web_user/.local/share/love/the-tower-rnd-tier1", "/home/web_user/love/the-tower", "/home/web_user/.local/share/love/the-tower"];   // rnd/battle 는 conf.lua identity 가 달라 저장 폴더도 다름
@@ -655,7 +672,7 @@
         updateOrient();
       })();
     </script>
-    <script type="text/javascript" src="game.js?v=v1.14.15-e0981bcca26b"></script>
-    <script async type="text/javascript" src="love.js?v=e0981bcc" onload="applicationLoad(this)"></script>
+    <script type="text/javascript" src="game.js?v=v1.14.15-1745cc7fecba"></script>
+    <script async type="text/javascript" src="love.js?v=1745cc7f" onload="applicationLoad(this)"></script>
   </body>
 </html>
