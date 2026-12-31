@@ -44,7 +44,7 @@
     </style>
   </head>
   <body>
-    <div id="buildver">v1.14.15 · 878707c6</div>
+    <div id="buildver">v1.14.15 · e0981bcc</div>
     <script>/* v0.8: 빌드 번호가 HUD(신분·알림)를 가리지 않게 4초 뒤 숨김 */
       setTimeout(function () { var b = document.getElementById("buildver"); if (b) { b.style.transition = "opacity .6s"; b.style.opacity = "0"; } }, 4000);</script>
     <div id="start"><div id="startMsg">불러오는 중…</div><div id="startBar"><i></i></div><p id="startSub">처음 한 번만 오래 걸려요</p></div>
@@ -57,7 +57,7 @@
     <script>
 
       (function () {
-        var BUILD = "878707c6";
+        var BUILD = "e0981bcc";
         window.TOWER_BUILD = BUILD;
         var qs = new URLSearchParams(location.search);
         if (qs.get("v") === BUILD) return;
@@ -285,7 +285,7 @@
         window.Module = {
           locateFile: function (path) {
             if (!path) return path;
-            return path.indexOf("?") >= 0 ? path : (path + "?v=878707c6");
+            return path.indexOf("?") >= 0 ? path : (path + "?v=e0981bcc");
           },
           arguments: args,
           INITIAL_MEMORY: 268435456,
@@ -446,7 +446,7 @@
           }).catch(function (e) { console.warn("battleart pack failed", e); setTimeout(loadBattleartPack, 8000); });
         }
         // b10 inner art pack begin
-        var INNERART_PACK = "innerart.0873e217.pack";
+        var INNERART_PACK = "innerart.cf3a32c9.pack";
         (function loadInnerartPack(tries) {
           fetch(Module.locateFile ? Module.locateFile(INNERART_PACK) : INNERART_PACK).then(function (r) {
             if (!r.ok) throw Error("innerart HTTP " + r.status); return r.arrayBuffer();
@@ -462,6 +462,23 @@
           });
         })(0);
         // b10 inner art pack end
+        // b13 scene art pack begin
+        var SCENEART_PACK = "sceneart.7d6a00af.pack";
+        (function loadSceneartPack(tries) {
+          fetch(Module.locateFile ? Module.locateFile(SCENEART_PACK) : SCENEART_PACK).then(function (r) {
+            if (!r.ok) throw Error("sceneart HTTP " + r.status); return r.arrayBuffer();
+          }).then(function (buf) {
+            (function put() {
+              var fs = window.__towerFS; if (!fs) { setTimeout(put, 500); return; }
+              fs.writeFile("/tower-sceneart.zip", new Uint8Array(buf));
+              window.__towerSceneart = buf.byteLength; console.log("[tower] sceneart pack", buf.byteLength);
+            })();
+          }).catch(function (e) {
+            console.warn("sceneart pack failed", e);
+            if (tries < 2) setTimeout(function () { loadSceneartPack(tries + 1); }, 8000);
+          });
+        })(0);
+        // b13 scene art pack end
         // v1.0.4 저장 내보내기 · 가져오기 창 (게임이 저장 폴더에 export.txt / import_request.txt를 쓰면 띄운다)
         function saveDir(fs) {
           var c = ["/home/web_user/love/the-tower-rnd-tier1", "/home/web_user/.local/share/love/the-tower-rnd-tier1", "/home/web_user/love/the-tower", "/home/web_user/.local/share/love/the-tower"];   // rnd/battle 는 conf.lua identity 가 달라 저장 폴더도 다름
@@ -638,7 +655,7 @@
         updateOrient();
       })();
     </script>
-    <script type="text/javascript" src="game.js?v=v1.14.15-878707c687e2"></script>
-    <script async type="text/javascript" src="love.js?v=878707c6" onload="applicationLoad(this)"></script>
+    <script type="text/javascript" src="game.js?v=v1.14.15-e0981bcca26b"></script>
+    <script async type="text/javascript" src="love.js?v=e0981bcc" onload="applicationLoad(this)"></script>
   </body>
 </html>
